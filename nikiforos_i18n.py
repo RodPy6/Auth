@@ -40,6 +40,7 @@ COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 2   # two years
 # --------------------------------------------------------------------------------------------
 EN = {
     # ---- shared ----
+    "Ο developer": "The developer",
     "Κλείσιμο": "Close",
     "Εμφάνιση κωδικού": "Show password",
     "Απόκρυψη κωδικού": "Hide password",
@@ -49,6 +50,8 @@ EN = {
     "Ο Νικηφόρος στον καναπέ με τη γάτα του, με θέα την πόλη στο ηλιοβασίλεμα":
         "Nikiforos on the sofa with his cat, looking out over the city at sunset",
     "Κόλλησες κάπου; Γράψε μου στο": "Stuck somewhere? Email me at",
+    "Γράψε μου στο": "Email me at",
+    "Μπες στις εφαρμογές": "Go to the apps",
     "Βήμα": "Step",
     "από": "of",
     "Συνέχεια": "Continue",
@@ -125,6 +128,8 @@ EN = {
     "Επόμενη εφαρμογή": "Next app",
     "Ο προσωπικός σου βοηθός. Θυμάται ποιος είσαι και τις παλιές σας συζητήσεις.":
         "Your personal assistant. It remembers who you are and your past conversations.",
+    "Ιδιωτικά μηνύματα με τους δικούς σου ανθρώπους.": "Private messages with your own people.",
+    "Τα αρχεία σου, στο δικό σου cloud.": "Your files, in your own cloud.",
     "Πίσω": "Back",
     "Αλλαγή username": "Change username",
     "Διάλεξε νέο όνομα χρήστη.": "Pick a new username.",
@@ -137,6 +142,9 @@ EN = {
     "Νέο username": "New username",
     "Γράψε ένα username.": "Type a username.",
     # ---- URL shortener ----
+    'Αυτός ο σύνδεσμος δεν υπάρχει.': "This link doesn't exist.",
+    'δεν οδηγεί πουθενά. Ίσως γράφτηκε λάθος ή ίσως διαγράφηκε.': "doesn't lead anywhere. Maybe it was mistyped, or it was deleted.",
+    'Στο URL shortener': 'Go to URL shortener',
     'Κόντυνε μακριούς συνδέσμους και κράτα τους όλους σε ένα σημείο.': 'Shorten long links and keep them all in one place.',
     'Κόντυνε έναν σύνδεσμο': 'Shorten a link',
     'Μακρύς σύνδεσμος': 'Long link',
@@ -172,6 +180,8 @@ EN = {
     "Ναι, διάγραψέ τον": "Yes, delete it",
 
     # ---- Personal AI ----
+    "Το AI μπορεί να κάνει λάθη,": "AI can make mistakes",
+    "ακόμα κι αν ο developer του δεν κάνει ποτέ.": "even if his developer never does.",
     "Συζητήσεις": "Conversations",
     "Κλείσιμο μενού": "Close menu",
     "Νέα συζήτηση": "New conversation",
@@ -233,6 +243,7 @@ EN = {
     "Ο λογαριασμός σου διαγράφηκε.😢": "Your account has been deleted.😢",
     "Κάτι πήγε στραβά🥸": "Something went wrong🥸",
     "Καλώς όρισες!👋🏻": "Welcome!👋🏻",
+    "Καλώς όρισες μέγα δημιουργέ!👋🏻": "Welcome, great creator!👋🏻",
     "Ο λογαριασμός σου διαγράφηκε.": "Your account has been deleted.",
     # ---- 403 invitation page (TreyTaylor403.html) ----
     "403 — απαγορεύεται η πρόσβαση · nikiforos.vip": "403 — access denied · nikiforos.vip",
@@ -243,6 +254,39 @@ EN = {
     "Είσοδος": "Enter",
     "Δοκίμασε μια δικαιολογία": "Try an excuse to grant access",
     "Η πρόσβαση επιτράπηκε.": "Access granted.",
+    # ---- admin dashboard (admin_dashboard.html, admin.js) ----
+    "Admin · nikiforos.vip": "Admin · nikiforos.vip",
+    "Πίνακας ελέγχου": "Dashboard",
+    "Οι αλλαγές εφαρμόζονται απευθείας στην ιστοσελίδα.": "Changes go live on the website right away.",
+    "Αυτή η σελίδα χρειάζεται JavaScript για να αποθηκεύει αλλαγές.": "This page needs JavaScript to save changes.",
+    "Χρήστες": "Users",
+    "εγγεγραμμένοι": "registered",
+    "Μέτρησέ τους": "Count them",
+    "Ανανέωση": "Refresh",
+    "Θέμα": "Theme",
+    "Το λογότυπο, η προεπιλογή.": "The logo look, the default.",
+    "Ενεργό θέμα από τη βάση.": "Active theme, from the database.",
+    "Θέμα από τη βάση.": "A theme from the database.",
+    "Vice City: ροζ και χρυσό.": "Vice City: pink and gold.",
+    "Ενεργό θέμα:": "Active theme:",
+    "Διάλεξε θέμα για όλο το nikiforos.vip.": "Pick a theme for all of nikiforos.vip.",
+    "Διαθέσιμα θέματα": "Available themes",
+    "ενεργό": "active",
+    "Δεν υπάρχουν θέματα στη βάση ακόμα.": "No themes in the database yet.",
+    "Η αλλαγή θέματος χρειάζεται τη route change_active_theme.": "Changing the theme needs the change_active_theme route.",
+    "Άνοιγμα": "Open",
+    "Οι αποθηκευμένες τιμές δεν φορτώθηκαν, γι' αυτό τα πεδία είναι κενά.":
+        "The saved values weren't loaded, so the fields are empty.",
+    "Κείμενο": "Text",
+    "Το GitHub αποθηκεύτηκε.": "GitHub saved.",
+    "Το GitHub διαγράφηκε.": "GitHub erased.",
+    "Το email αποθηκεύτηκε.": "Email saved.",
+    "Το email διαγράφηκε.": "Email erased.",
+    "Το κείμενο αποθηκεύτηκε.": "Text saved.",
+    "Το κείμενο διαγράφηκε.": "Text erased.",
+    "Δεν αποθηκεύτηκε": "Not saved",
+    "Αποθηκευμένο": "Saved",
+    "Κενό": "Empty",
     # Add the messages your sign_up.register_password() returns here, e.g.
     # "Ο κωδικός πρέπει να έχει τουλάχιστον 8 χαρακτήρες.": "The password needs at least 8 characters.",
 }
@@ -253,7 +297,17 @@ EL = {
     "Request failed.": "Το αίτημα απέτυχε.",
     "If there is an account with this email a verification code has been sent.":
         "Αν υπάρχει λογαριασμός με αυτό το email, στάλθηκε κωδικός επαλήθευσης.",
+    # admin_superpowers_flask.py
+    "Not authorized for this action.": "Δεν έχεις δικαίωμα γι' αυτή την ενέργεια.",
+    "This account no longer exists.": "Αυτός ο λογαριασμός δεν υπάρχει πια.",
+    "Failed to fetch registered user count.": "Δεν μπόρεσα να μετρήσω τους χρήστες.",
 }
+
+# English flash() messages with a number in them, shown in Greek on the Greek site. {0} is the number.
+EL_PATTERNS = [
+    (re.compile(r"^There (?:are|is) (\d+) registered users?\.?$"),
+     lambda n: "Υπάρχει 1 εγγεγραμμένος χρήστης." if n == "1" else "Υπάρχουν %s εγγεγραμμένοι χρήστες." % n),
+]
 
 # Messages with a number or time in them (f-strings in auth_flask.py). {0} is the captured part.
 PATTERNS = [
@@ -284,7 +338,14 @@ def translate(text, lang=None):
     lang = lang or current_language()
     text = str(text)
     if lang == "el":
-        return EL.get(text.strip(), text)
+        key = text.strip()
+        if key in EL:
+            return EL[key]
+        for rx, out in EL_PATTERNS:
+            m = rx.match(key)
+            if m:
+                return out(m.group(1))
+        return text
     key = text.strip()
     if key in EN:
         return EN[key]

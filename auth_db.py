@@ -19,8 +19,8 @@ def get_data_base():
         database=config.DB_NAME
     )
 
-    cursor = connection.cursor()
     try:
+        cursor = connection.cursor()
         yield cursor
         connection.commit()
 
@@ -33,114 +33,6 @@ def get_data_base():
         connection.close()
 
 
-### TABLES ###
-def create_tables():
-    with get_data_base() as cursor:
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS users(
-
-        id                      INT AUTO_INCREMENT PRIMARY KEY,
-        email_hash              VARCHAR(100) UNIQUE NOT NULL,
-        email_encrypted         VARCHAR(255) NOT NULL,
-        username                VARCHAR(50) UNIQUE NOT NULL,
-        registration_date       DATE DEFAULT (CURRENT_DATE) NOT NULL
-        )
-        """)
-
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS tokens(
-
-        id                      INT PRIMARY KEY AUTO_INCREMENT,
-        user_id                 INT NOT NULL,
-        creation                DATETIME NOT NULL,
-        expiration              DATETIME NOT NULL,
-        token_hash              VARCHAR(255) NOT NULL,
-        purpose                 VARCHAR(20) NOT NULL,
-
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-        )
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS rate_limiting(
-
-        user_id             INT NOT NULL,
-        action                  VARCHAR(100) NOT NULL,
-        failed_attempts         INT NOT NULL,
-        blocked_until           DATETIME,
-        last_attempt            DATETIME,
-
-        PRIMARY KEY (user_id, action),
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-        )
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS credentials(
-
-        id                      INT PRIMARY KEY,
-        password_hash           VARCHAR(100) NOT NULL,
-
-        FOREIGN KEY (id) REFERENCES users(id) ON DELETE CASCADE
-        )
-        """)
-
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS invitation(
-        
-        code                    VARCHAR(2000) DEFAULT 'Hello friend!'
-        
-        )
-        """)
-
-    return True
-
-
-### EVENTS ###
-def clear_expired_tokens_events():
-    with get_data_base() as cursor:
-        cursor.execute("""
-        CREATE EVENT IF NOT EXISTS
-            clear_expired_registration_tokens_event
-        ON SCHEDULE
-            EVERY %s MINUTE
-        DO
-            DELETE c FROM
-                users AS c
-            INNER JOIN
-                tokens AS t ON c.id = t.user_id
-            WHERE
-                purpose = 'REGISTRATION' AND expiration < NOW()
-        """, (config.CLEAR_TOKENS_TABLE_MINS,))
-
-        cursor.execute("""
-        CREATE EVENT IF NOT EXISTS
-            clear_expired_recovery_tokens_event
-        ON SCHEDULE 
-            EVERY %s MINUTE
-        DO
-            DELETE FROM 
-                tokens 
-            WHERE
-                purpose = 'RECOVERY' AND expiration < NOW()
-        """, (config.CLEAR_TOKENS_TABLE_MINS,))
-
-
-def clear_junk_data_rate_limiting_event():
-    with get_data_base() as cursor:
-        cursor.execute("""
-        CREATE EVENT IF NOT EXISTS
-            clear_junk_data_rate_limiting
-        ON SCHEDULE
-            EVERY %s MINUTE
-        DO
-            DELETE
-            FROM
-                rate_limiting
-            WHERE
-                last_attempt < CURRENT_TIMESTAMP - INTERVAL %s HOUR
-        """, (config.RATE_LIMITING_EVENT_FREQUENCY_MINUTES, config.CLEAN_UNUSED_RATE_LIMITING_ROWS_HOURS))
 
 
 ### USERS ###
@@ -827,16 +719,98 @@ def fetch_invitation_code():
             FROM
                 invitation
             """)
-            return cursor.fetchone()
+            result = cursor.fetchone()
+            if result is None:
+                raise DatabaseError("Fetch invitation code failed.")
+            return result[0]
 
     except Exception:
-        raise DatabaseError("Invitation code not found.")
+        raise DatabaseError("Fetch invitation code failed.")
+
+
+def check_if_user_exists(user_id: int):
+    try:
+        user_id = validators.id_check(user_id, "user")
+
+        with get_data_base() as cursor:
+            cursor.execute("""
+            SELECT
+                role
+            FROM
+                users
+            WHERE
+                id = %s
+            """, (user_id, ))
+            result = cursor.fetchone()
+            if result is None:
+                return False
+            return True
+
+    except InputError as e:
+        raise OopsMyFaultError("Invalid user id passed as argument.") from e
+    except Exception as e:
+        raise DatabaseError(str(e)) from e
 
 
 
-if __name__ == "__main__":
-    create_tables()
-    clear_expired_tokens_events()
-    clear_junk_data_rate_limiting_event()
-    print("Success")
+
+# API functions for Admin Superpowers application
+def fetch_registered_users_count():
+    try:
+        with get_data_base() as cursor:
+            cursor.execute("""
+            SELECT
+                COUNT(*) AS registered_users
+            FROM
+                users
+            """)
+            return cursor.fetchone()[0]
+
+    except Exception:
+        raise DatabaseError("Fetching registered users failed.")
+
+
+def update_invitation_code(new_code: str):
+    try:
+        with get_data_base() as cursor:
+            cursor.execute("""
+            UPDATE
+                invitation
+            SET
+                code = %s
+            """, (new_code, ))
+            if cursor.rowcount == 0:
+                raise InputError("The invitation code is identical.")
+            return True
+
+    except InputError:
+        raise
+    except Exception:
+        raise DatabaseError("Invitation code update failed.")
+
+
+
+def check_if_is_admin(user_id: int):
+    try:
+        user_id = validators.id_check(user_id, "user")
+
+        with get_data_base() as cursor:
+            cursor.execute("""
+            SELECT
+                role
+            FROM
+                users
+            WHERE
+                id = %s
+            """, (user_id, ))
+            result = cursor.fetchone()
+            if result is None or result[0] != "admin":
+                return False
+            return True
+
+    except InputError as e:
+        raise OopsMyFaultError("Invalid user id passed as argument.") from e
+    except Exception as e:
+        raise DatabaseError(str(e)) from e
+
 

@@ -1,23 +1,43 @@
 import os
+import config
 import auth_db
 import security
 import validators
 import nikiforos_i18n
 import email_messages
-from helper import di, gh, de
-from flask import Flask, render_template, request, redirect, url_for, session, flash
-from exceptions import DatabaseError, SecurityError, InputError, OopsMyFaultError, NotFound
+import central_intelligence
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
+from exceptions import DatabaseError, SecurityError, InputError, OopsMyFaultError, NotFound, APIError
 
 
 from exceptions import EmailFailureError, SecurityError
 
 app = Flask(__name__)
-app.secret_key = os.getenv("NIKIFOROS_FLASK_SECRET_KEY")
-app.config["SESSION_COOKIE_DOMAIN"] = ".nikiforos.vip"
+app.secret_key = config.FLASK_SECRET_KEY
+app.config["SESSION_COOKIE_DOMAIN"] = config.SESSION_COOKIE_DOMAIN
 app.config["SESSION_COOKIE_SECURE"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 nikiforos_i18n.init_app(app)
+
+PUBLIC_ENDPOINTS = {"auth",
+                    "check_email",
+                    "send_verification_token",
+                    "verify_email",
+                    "register_username",
+                    "register_password",
+                    "recover_password",
+                    "log_in",
+                    "prove_account_ownership",
+                    "change_password",
+                    "invitation",
+                    "sign_up",
+                    "who_told_you_you_can_fish_here",
+                    "state",
+                    "landing_page",
+                    "monitor_service_health",
+                    "static"
+                    }
 
 
 @app.errorhandler(SecurityError)
@@ -55,29 +75,31 @@ def email_failure_error(e):
 
 @app.before_request
 def protect_routes():
-    public_endpoints = ["auth",
-                        "check_email",
-                        "send_verification_token",
-                        "verify_email",
-                        "register_username",
-                        "register_password",
-                        "recover_password",
-                        "log_in",
-                        "prove_account_ownership",
-                        "change_password",
-                        "invitation",
-                        "sign_up",
-                        "who_told_you_you_can_fish_here",
-                        "state",
-                        "landing_page",
-                        "static"
-                        ]
+    if request.endpoint in PUBLIC_ENDPOINTS:
+        return
 
     if request.endpoint is None:
         return
 
-    if request.endpoint not in public_endpoints and not session.get("user_id"):
+    if request.endpoint not in PUBLIC_ENDPOINTS and not session.get("user_id"):
         return redirect(url_for("auth"))
+
+
+
+@app.context_processor
+def context_processor():
+    theme = central_intelligence.fetch_theme()
+    github, email, content = central_intelligence.fetch_landing_page_info()
+    return {"theme": theme,
+            "github": github,
+            "email": email,
+            "content": content
+            }
+
+
+@app.route("/auth/monitor_service_health")
+def monitor_service_health():
+    return jsonify("OK"), 200
 
 
 @app.route("/auth", methods=["GET"])
@@ -98,7 +120,7 @@ def follow_me():
 
 @app.route("/landing_page")
 def landing_page():
-    return render_template("nikiforos_landing_page.html", developer_info=di, github=gh, developer_email=de)
+    return render_template("nikiforos_landing_page.html")
 
 
 @app.route("/home")
@@ -316,9 +338,10 @@ def log_in():
     user_id = auth_db.authenticate(email_address, password)
     session.clear()
     session["user_id"] = user_id
-
-    if user_id == 1:
+    if auth_db.check_if_is_admin(user_id):
         session["is_admin"] = True
+
+    if session.get("is_admin"):
         flash("Καλώς όρισες μέγα δημιουργέ!👋🏻", "success")
     else:
         flash("Καλώς όρισες!👋🏻", "success")
@@ -338,6 +361,22 @@ def delete_account():
     session.clear()
     flash("Ο λογαριασμός σου διαγράφηκε.😢", "success")
     return redirect(url_for("auth"))
+
+
+@app.route("/api/admin/return_user_count", methods=["GET"])
+def return_user_count():
+    count = auth_db.fetch_registered_users_count()
+    return jsonify({"user_count": count})
+
+
+@app.route("/api/admin/check_if_is_admin", methods=["GET"])
+def check_if_is_admin():
+    user_id = session.get("user_id")
+    if not auth_db.check_if_user_exists(user_id):
+        return jsonify({"is_admin": False}), 404
+    if not auth_db.check_if_is_admin(user_id):
+        return jsonify({"is_admin": False}), 403
+    return jsonify({"is_admin": True}), 200
 
 
 if __name__ == "__main__":
