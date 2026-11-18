@@ -5,6 +5,7 @@ import security
 import validators
 import nikiforos_i18n
 import email_messages
+import unimportant_feature
 import central_intelligence
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from exceptions import DatabaseError, SecurityError, InputError, OopsMyFaultError, NotFound, APIError
@@ -73,6 +74,11 @@ def email_failure_error(e):
     return redirect(url_for("auth"))
 
 
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template("personalserver404.html")
+
+
 @app.before_request
 def protect_routes():
     if request.endpoint in PUBLIC_ENDPOINTS:
@@ -125,9 +131,22 @@ def landing_page():
 
 @app.route("/home")
 def home_index():
+
     if not session.get("user_id"):
         return redirect(url_for("auth"))
-    return render_template("nikiforos_home.html")
+
+    ip_address = request.headers.get("CF-Connecting-IP", request.remote_addr) # Unimportant step. Removing it does not
+    try:                                                                      # break anything at all.
+        fun_fact, weather_message, weather_data = unimportant_feature.call_apis(ip_address)
+    except APIError as e:
+        app.logger.exception(e)
+        fun_fact, weather_message, weather_data = (None, None, None)
+
+    return render_template("nikiforos_home.html",
+                           fun_fact=fun_fact,
+                           weather_message=weather_message,
+                           weather_data=weather_data
+                           )
 
 
 @app.route("/sign_up", methods=["POST"])
