@@ -44,6 +44,10 @@ DUMMY_BCRYPT_HASH_BYTES = b'$2b$12$9cu8yxTjbz50njYF68LBMeSs/PnSFYYd92ovgRA0rEZO3
 CLEAR_TOKENS_TABLE_MINS = 30
 TOKEN_TIME_WINDOW_MINS = 5
 
+# URLS
+CHATBOT_URL = os.environ["CHATBOT_URL"]
+URL_SHORTENER_URL = os.environ["URL_SHORTENER_URL"]
+
 # RATE LIMITING
 LOGIN_ATTEMPT_LIMIT = 5
 BLOCK_LOGIN_FOR_MINS = 5
@@ -54,6 +58,10 @@ RATE_LIMITED_ACTIONS = ["LOGIN", "RECOVERY", "REGISTRATION"]
 # ACTIVE TESTING MODULES
 TEST_SECURITY = None
 TEST_EMAIL_MESSAGES = None
+
+# CLOUDFLARE BOT CONTROL
+TURNSTILE_SECRET_KEY = os.environ["TURNSTILE_SECRET_KEY"]
+TURNSTILE_PUBLIC_KEY = os.environ["TURNSTILE_PUBLIC_KEY"]
 
 # LANDING PAGE
 DEFAULT_LANDING_PAGE_CONTENT = ("Name: Nikiforos Rodopoulos\n"
@@ -79,6 +87,3 @@ DEFAULT_LANDING_PAGE_CONTENT = ("Name: Nikiforos Rodopoulos\n"
         "working on it and trying to apply some real tools that can be used not only as learning projects but as portfolio "
         "material too, hoping that an interviewer will look them up some day. If you have read this far, or even visited my "
         "website, thank you for your time.")
-
-# INVITATION
-DEFAULT_INVITATION_PASSWORD = os.environ["DEFAULT_INVITATION_PASSWORD"]

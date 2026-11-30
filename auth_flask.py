@@ -1,17 +1,15 @@
 import os
 import config
 import auth_db
-import security
+import requests
 import validators
 import nikiforos_i18n
 import email_messages
 import unimportant_feature
 import central_intelligence
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
-from exceptions import DatabaseError, SecurityError, InputError, OopsMyFaultError, NotFound, APIError
+from exceptions import DatabaseError, InputError, OopsMyFaultError, NotFound, APIError, EmailFailureError, SecurityError
 
-
-from exceptions import EmailFailureError, SecurityError
 
 app = Flask(__name__)
 app.secret_key = config.FLASK_SECRET_KEY
@@ -31,10 +29,7 @@ PUBLIC_ENDPOINTS = {"auth",
                     "log_in",
                     "prove_account_ownership",
                     "change_password",
-                    "invitation",
                     "sign_up",
-                    "who_told_you_you_can_fish_here",
-                    "state",
                     "landing_page",
                     "monitor_service_health",
                     "static"
@@ -96,10 +91,12 @@ def protect_routes():
 def context_processor():
     theme = central_intelligence.fetch_theme()
     github, email, content = central_intelligence.fetch_landing_page_info()
+    turnstile_site_key = config.TURNSTILE_PUBLIC_KEY
     return {"theme": theme,
             "github": github,
             "email": email,
-            "content": content
+            "content": content,
+            "turnstile_site_key": turnstile_site_key
             }
 
 
@@ -135,27 +132,46 @@ def home_index():
     if not session.get("user_id"):
         return redirect(url_for("auth"))
 
-    ip_address = request.headers.get("CF-Connecting-IP", request.remote_addr) # Unimportant step. Removing it does not
     try:                                                                      # break anything at all.
-        fun_fact, weather_message, weather_data = unimportant_feature.call_apis(ip_address)
+        fun_fact = unimportant_feature.extract_fun_fact()
     except APIError as e:
         app.logger.exception(e)
-        fun_fact, weather_message, weather_data = (None, None, None)
+        fun_fact = None
 
-    return render_template("nikiforos_home.html",
-                           fun_fact=fun_fact,
-                           weather_message=weather_message,
-                           weather_data=weather_data
+    return render_template(
+        "nikiforos_home.html",
+                           fun_fact=fun_fact
                            )
+
+
+def verify_turnstile(token: str, ip_address: str):
+    try:
+        response = requests.post(
+            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+            data = {
+                "secret": config.TURNSTILE_SECRET_KEY,
+                "response": token,
+                "remoteip": ip_address
+                },
+            timeout=5
+            )
+
+        return response.json().get("success") is True
+
+    except (requests.exceptions.RequestException, ValueError):
+        return False
 
 
 @app.route("/sign_up", methods=["POST"])
 def sign_up():
 
-    if not session.get("invitation"):
-        return redirect(url_for("who_told_you_you_can_fish_here"))
-
     try:
+        token = request.form.get("cf-turnstile-response", "")
+        ip_address = request.headers.get("CF-Connecting-IP", request.remote_addr)
+        if not verify_turnstile(token, ip_address):
+            flash("Please complete the verification.", "error")
+            return redirect(url_for("auth"))
+
         data = request.form
         users_email_address = data["users_email_address"]
         username = data["username"]
@@ -167,36 +183,6 @@ def sign_up():
     except EmailFailureError as e:
         flash(str(e), "error")
         return redirect(url_for("auth"))
-
-
-@app.route("/who_told_you_you_can_fish_here")
-def who_told_you_you_can_fish_here():
-    if session.get("user_id") or session.get("invitation"):
-        return redirect(url_for("auth"))
-    return render_template("TreyTaylor403.html")
-
-
-@app.route("/state", methods=["POST"])
-def state():
-    try:
-        if session.get("user_id") or session.get("invitation"):
-            return redirect(url_for("auth"))
-
-        input_invitation_password = request.form.get("invitation_password", "")
-
-        if input_invitation_password.strip() == "":
-            flash("Password is required.", "error")
-            return redirect(url_for("who_told_you_you_can_fish_here"))
-
-        stored_invitation_password = auth_db.fetch_invitation_code()
-        security.invitation_password_check(input_invitation_password, stored_invitation_password)
-        session["invitation"] = True
-        flash("You are now member of the crew Tractor.", "success")
-        return redirect(url_for("auth"))
-
-    except InputError:
-        flash("Hit the road dude... This aint no state server. This is private server.", "error")
-        return redirect(url_for("who_told_you_you_can_fish_here"))
 
 
 @app.route("/register_password", methods=["GET", "POST"])
@@ -375,10 +361,53 @@ def log_out():
 
 @app.route("/delete_account", methods=["POST"])
 def delete_account():
-    user_id = session.get("user_id")
-    auth_db.delete_user(user_id)
+    try:
+        user_id = session.get("user_id")
+        auth_db.delete_user(user_id)
+    except Exception as e:
+        app.logger.exception(e)
+        flash("Account deletion failed.", "error")
+        return redirect(url_for("home_index"))
+    try:
+        response = requests.delete(f"{config.CHATBOT_URL}/chatbot/erase_user_data",
+                                    cookies=request.cookies,
+                                    timeout=10
+                                    )
+
+        if response.status_code != 200:
+            session.clear()
+            auth_db.add_to_incomplete_deletion(user_id, "CHATBOT")
+            flash("Chatbot data deletion failed.", "error")
+            return redirect(url_for("auth"))
+
+    except requests.exceptions.RequestException as e:
+        app.logger.exception(e)
+        auth_db.add_to_incomplete_deletion(user_id, "CHATBOT")
+        session.clear()
+        flash("Chatbot data deletion failed.", "error")
+        return redirect(url_for("auth"))
+
+    try:
+        response = requests.delete(f"{config.URL_SHORTENER_URL}/url_shortener/erase_user_data",
+                                   cookies=request.cookies,
+                                   timeout=10
+                                   )
+
+        if response.status_code != 200:
+            session.clear()
+            auth_db.add_to_incomplete_deletion(user_id, "URL_SHORTENER")
+            flash("URL shortener data deletion failed.", "error")
+            return redirect(url_for("auth"))
+
+    except requests.exceptions.RequestException as e:
+        app.logger.exception(e)
+        auth_db.add_to_incomplete_deletion(user_id, "URL_SHORTENER")
+        session.clear()
+        flash("URL shortener data deletion failed.", "error")
+        return redirect(url_for("auth"))
+
     session.clear()
-    flash("Ο λογαριασμός σου διαγράφηκε.😢", "success")
+    flash("Your account has been deleted.😢", "success")
     return redirect(url_for("auth"))
 
 
@@ -397,6 +426,12 @@ def check_if_is_admin():
         return jsonify({"is_admin": False}), 403
     return jsonify({"is_admin": True}), 200
 
+
+@app.route("/api/the_detective/give_info", methods=["GET"])
+def give_the_detective_info():
+    user_id = session.get("user_id")
+    user_email_address = auth_db.fetch_user_email_by_id(user_id)
+    return jsonify({"user_email_address": user_email_address}), 200
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)

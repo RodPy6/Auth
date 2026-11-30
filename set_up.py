@@ -78,6 +78,15 @@ def create_tables():
                 (%s)
             """, (config.DEFAULT_INVITATION_PASSWORD, ))
 
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS incomplete_deletions(
+        
+        deleted_user_id             INTEGER UNIQUE NOT NULL,
+        failure_stage               VARCHAR(50) NOT NULL
+        )
+        """)
+
+
     return True
 
 

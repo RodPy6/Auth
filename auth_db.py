@@ -814,3 +814,17 @@ def check_if_is_admin(user_id: int):
         raise DatabaseError(str(e)) from e
 
 
+def add_to_incomplete_deletion(user_id: int, failure_stage: str):
+    if failure_stage not in ["CHATBOT", "URL_SHORTENER", "CLOUD", "MESSENGER"]:
+        raise OopsMyFaultError
+    try:
+        with get_data_base() as cursor:
+            cursor.execute("""
+            INSERT INTO
+                incomplete_deletions
+                    (deleted_user_id, failure_stage)
+            VALUES
+                (%s, %s)
+            """, (user_id, failure_stage))
+    except Exception as e:
+        raise DatabaseError("Failed to add user in incomplete deletions.") from e
