@@ -433,5 +433,13 @@ def give_the_detective_info():
     user_email_address = auth_db.fetch_user_email_by_id(user_id)
     return jsonify({"user_email_address": user_email_address}), 200
 
+
+@app.route("/api/download_my_apps/give_user_role", methods=["GET"])
+def give_user_role():
+    user_id = session.get("user_id")
+    user_role = auth_db.fetch_user_role(user_id)
+    return jsonify({"user_role": user_role}), 200
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)

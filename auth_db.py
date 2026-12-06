@@ -1,5 +1,4 @@
 import config
-import sqlite3
 import security
 import validators
 import email_messages
@@ -94,11 +93,9 @@ def register_user_info(email: str, username : str):
         raise DatabaseError(str(e))
 
 
-def delete_user(user_id: int, chatbot_deletion_needed: bool = True):
+def delete_user(user_id: int):
     try:
         user_id = validators.id_check(user_id, "user")
-
-        chatbot_data_deletion(user_id, chatbot_deletion_needed)
 
         with get_data_base() as cursor:
             cursor.execute("""
@@ -119,43 +116,29 @@ def delete_user(user_id: int, chatbot_deletion_needed: bool = True):
         raise DatabaseError(str(e))
 
 
-# Connected but distinct application
-def chatbot_data_deletion(user_id: int, needed: bool):
-    if not needed:
-        return True
+def fetch_user_role(user_id: int):
     try:
-        with sqlite3.connect(config.CHATBOT_DB_PATH) as connection:
-            cursor = connection.cursor()
+        user_id = validators.id_check(user_id, "user")
 
+        with get_data_base() as cursor:
             cursor.execute("""
-            DELETE
+            SELECT
+                role
             FROM
-                preferences_table
+                users
             WHERE
-                user_id = ?
+                id = %s
             """, (user_id, ))
-
-            cursor.execute("""
-            DELETE
-            FROM
-                sessions_history_table
-            WHERE
-                user_id = ?
-            """, (user_id, ))
-
-            cursor.execute("""
-            DELETE
-            FROM
-                chat_display_table
-            WHERE
-                user_id = ?
-            """, (user_id, ))
-        return True
-
+            result = cursor.fetchone()
+            if result is None:
+                raise NotFound("Not found")
+            return result[0]
+    except NotFound:
+        raise
+    except OopsMyFaultError:
+        raise
     except Exception as e:
-        raise DatabaseError(f"Chatbot data deletion failed. User deletion was aborted. Cause: {e}")
-
-
+        raise DatabaseError("Failed to fetch user role from database.") from e
 
 
 def fetch_username_by_id(user_id: int):
