@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{#
+  The 404 of the logo look (the default theme): the page is dark and seen through a night-vision scope that
+  follows the pointer, like the flashlight on the Vice City 404. A terminal that works like a shell on a
+  Linux server: ls, cd, cat, pwd, curl, ping and so on over a small made-up file tree, with history and Tab.
+  "home" and "back" leave the page.
+  Shown by personalserver404.html. Extends base.html, so it has the site icon and the language switch.
+#}
+{% block title %}404 · nikiforos.vip{% endblock %}
+{% block body_class %}app-auth page-404 page-404--ops{% endblock %}
+
+{% block head %}
+<style>
+  .nv { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 28px 16px 110px; text-align: center; }
+  /* the map nobody can see until the scope passes over it */
+  .nv-grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .9;
+    background:
+      radial-gradient(circle at 30% 40%, rgba(var(--accent-rgb), .22) 0 1px, transparent 2px) 0 0 / 46px 46px,
+      linear-gradient(rgba(var(--accent-rgb), .30) 1px, transparent 1px) 0 0 / 46px 46px,
+      linear-gradient(90deg, rgba(var(--accent-rgb), .30) 1px, transparent 1px) 0 0 / 46px 46px,
+      repeating-radial-gradient(circle at 70% 60%, transparent 0 38px, rgba(var(--accent-rgb), .16) 39px 40px);
+    -webkit-mask-image: radial-gradient(circle 190px at var(--x, 50%) var(--y, 38%), #000 0, rgba(0, 0, 0, .55) 55%, transparent 100%);
+            mask-image: radial-gradient(circle 190px at var(--x, 50%) var(--y, 38%), #000 0, rgba(0, 0, 0, .55) 55%, transparent 100%); }
+  .nv-scope { position: fixed; left: 0; top: 0; z-index: 0; width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%; pointer-events: none;
+    transform: translate3d(var(--x, 50vw), var(--y, 38vh), 0); border: 1px solid rgba(var(--accent-rgb), .35);
+    box-shadow: inset 0 0 60px rgba(var(--accent-rgb), .16), 0 0 0 1px rgba(0, 0, 0, .5); }
+  .nv-scope::before, .nv-scope::after { content: ""; position: absolute; background: rgba(var(--accent-rgb), .45); }
+  .nv-scope::before { left: 50%; top: 8%; bottom: 8%; width: 1px; } .nv-scope::after { top: 50%; left: 8%; right: 8%; height: 1px; }
+  .nv__num { display: flex; justify-content: center; align-items: center; gap: clamp(6px, 2vw, 14px); margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(84px, 22vw, 150px); line-height: .9; letter-spacing: -.03em; }
+  .nv__num b { background: linear-gradient(180deg, #fff 10%, var(--accent) 70%, rgba(var(--accent-rgb), .35)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 26px rgba(var(--accent-rgb), .45)); }
+  .radar { position: relative; flex: none; width: .78em; height: .78em; border-radius: 50%; border: .07em solid var(--accent); box-shadow: 0 0 34px rgba(var(--accent-rgb), .5), inset 0 0 22px rgba(var(--accent-rgb), .25); overflow: hidden; }
+  .radar::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(var(--accent-rgb), .8), transparent 28%); animation: radar 2.600s linear infinite; }
+  .radar::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 1px solid rgba(var(--accent-rgb), .45); }
+  @keyframes radar { to { transform: rotate(360deg); } }
+  .nv__title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 5vw, 30px); letter-spacing: -.02em; color: var(--ink); }
+  /* the terminal */
+  .term404 { position: relative; isolation: isolate; width: min(600px, calc(100vw - 32px)); text-align: left; border-radius: 22px; overflow: hidden; border: 1px solid rgba(var(--accent-rgb), .4);
+    background: linear-gradient(140deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .05)), rgba(3, 6, 5, .72);
+    -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 50px rgba(var(--accent-rgb), .14), 0 30px 70px rgba(0, 0, 0, .6); animation: nv-in .8s cubic-bezier(.25, 1.2, .4, 1) both; }
+  @keyframes nv-in { from { opacity: 0; transform: translateY(20px) scale(.96); filter: blur(8px); } }
+  .term404__bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid rgba(var(--accent-rgb), .22); background: rgba(var(--accent-rgb), .07); font: 700 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
+  .term404__bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(var(--accent-rgb), .7); box-shadow: 0 0 8px var(--accent); }
+  .term404__bar i + i { background: rgba(255, 255, 255, .22); box-shadow: none; }
+  .term404__bar span { margin-left: 6px; text-transform: none; letter-spacing: .04em; }
+  .term404__out { margin: 0; padding: 14px 16px 6px; min-height: 92px; max-height: min(260px, 34vh); overflow-y: auto; overscroll-behavior: contain; font: 500 13.500px/1.75 var(--font-mono); color: var(--ink-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term404__out .c { color: var(--accent); } .term404__out .w { color: #ff8c98; } .term404__out .d { color: var(--ink-dim); }
+  .term404__in { display: flex; align-items: center; gap: 8px; padding: 6px 16px 14px; font: 600 13.500px var(--font-mono); color: var(--accent); white-space: nowrap; cursor: text; }
+  .term404__in input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; caret-color: var(--accent); }
+  .term404__in input::placeholder { color: var(--ink-dim); font-weight: 500; }
+  .nv__go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .nv__go .btn { min-height: 48px; border-radius: 14px; padding: 0 20px; gap: 8px; text-decoration: none; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+  .nv__go .btn:hover { transform: translateY(-2px); } .nv__go svg { width: 18px; height: 18px; }
+  @media (prefers-reduced-motion: reduce) { .radar::before, .term404 { animation: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="nv-grid" id="nv-grid" aria-hidden="true"></div>
+<div class="nv-scope" id="nv-scope" aria-hidden="true"></div>
+<main class="nv">
+  <p class="nv__num" aria-hidden="true"><b>4</b><span class="radar"></span><b>4</b></p>
+  <h1 class="nv__title">{{ t("Αυτή η σελίδα δεν υπάρχει.") }}</h1>
+
+  <div class="term404" id="term404" data-path="{{ request.path }}" data-host="{{ request.host }}">
+    <div class="term404__bar" aria-hidden="true"><i></i><i></i><i></i><span>guest@nikiforos: ~</span></div>
+    <pre class="term404__out" id="term404-out" aria-live="polite"></pre>
+    <label class="term404__in"><span id="term404-ps" aria-hidden="true">guest@nikiforos:~$</span>
+      <input type="text" id="term404-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="{{ t("Εντολή") }}">
+    </label>
+  </div>
+
+  <div class="nv__go">
+    <a class="btn" href="{{ "/" if has_endpoint("follow_me") else "https://nikiforos.vip/" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.500 12 3l9 7.500"/><path d="M5 9.500V21h14V9.500"/></svg>{{ t("Στην αρχική") }}</a>
+    <button class="btn btn--ghost" type="button" data-go-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>{{ t("Πίσω") }}</button>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  "use strict";
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function back() { if (history.length > 1) history.back(); else location.href = {{ ("/" if has_endpoint("follow_me") else "https://nikiforos.vip/")|tojson }}; }
+  document.querySelector("[data-go-back]").addEventListener("click", back);
+
+  /* the scope follows the pointer; left alone, it sweeps the dark on its own */
+  var grid = document.getElementById("nv-grid"), scope = document.getElementById("nv-scope");
+  var W = innerWidth, H = innerHeight, x = W / 2, y = H * .38, tx = x, ty = y, last = 0, t = 0;
+  addEventListener("resize", function () { W = innerWidth; H = innerHeight; });
+  function put() { [grid, scope].forEach(function (el) { el.style.setProperty("--x", x + "px"); el.style.setProperty("--y", y + "px"); }); }
+  addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; last = Date.now(); if (calm) { x = tx; y = ty; put(); } }, { passive: true });
+  put();
+  if (!calm) (function frame() {
+    if (Date.now() - last > 2600) { t += .011; tx = W / 2 + Math.sin(t) * W * .34 + Math.sin(t * 2.7) * W * .07; ty = H * .42 + Math.cos(t * 1.4) * H * .3; }
+    x += (tx - x) * .12; y += (ty - y) * .12; put(); requestAnimationFrame(frame);
+  })();
+
+  /* the terminal: a small shell that behaves like one on a Linux server. Nothing here talks to the real
+     server; the folders and files below are made up for this page. */
+  var box = document.getElementById("term404"), out = document.getElementById("term404-out"), inp = document.getElementById("term404-in"),
+      ps = document.getElementById("term404-ps"), bar = box.querySelector(".term404__bar span");
+  var PATH = box.dataset.path || location.pathname, HOST = box.dataset.host || location.host, HOME = "/home/guest", cwd = HOME, hist = [], hi = 0, t0 = Date.now();
+  function stamp() { var d = new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; }, mo = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+    return z(d.getDate()) + "/" + mo[d.getMonth()] + "/" + d.getFullYear() + ":" + z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()); }
+  var FS = {                                   // a folder is a list of names, a file is its text
+    "/": ["etc", "home", "var"],
+    "/etc": ["hostname", "os-release"], "/etc/hostname": "nikiforos", "/etc/os-release": 'NAME="Ubuntu"\nVERSION="24.04 LTS (Noble Numbat)"\nID=ubuntu',
+    "/home": ["guest"], "/home/guest": ["README.txt"],
+    "/home/guest/README.txt": "404: " + PATH + " does not exist.\n\n  home   go to the home page\n  back   go back to where you were",
+    "/var": ["log", "www"], "/var/log": ["access.log"],
+    "/var/log/access.log": '- - - [' + stamp() + '] "GET ' + PATH + ' HTTP/1.1" 404 -',
+    "/var/www": ["nikiforos.vip"], "/var/www/nikiforos.vip": ["index.html", "static", "templates"],
+    "/var/www/nikiforos.vip/index.html": '<a href="/">nikiforos.vip</a>', "/var/www/nikiforos.vip/static": [],
+    "/var/www/nikiforos.vip/templates": ["personalserver404.html"], "/var/www/nikiforos.vip/templates/personalserver404.html": "<!-- you are looking at it -->"
+  };
+  var CMDS = ["back", "cat", "cd", "clear", "curl", "date", "echo", "exit", "help", "history", "home", "hostname", "id", "ls", "ping", "pwd", "uname", "uptime", "whoami"];
+  function line(text, cls) { var el = document.createElement("span"); if (cls) el.className = cls; el.textContent = text + "\n"; out.appendChild(el); out.scrollTop = out.scrollHeight; }
+  function short(p) { return p === HOME ? "~" : p.indexOf(HOME + "/") === 0 ? "~" + p.slice(HOME.length) : p; }
+  function prompt() { return "guest@nikiforos:" + short(cwd) + "$"; }
+  function setPrompt() { ps.textContent = prompt(); bar.textContent = "guest@nikiforos: " + short(cwd); }
+  function resolve(a) {                        // "~/x", "../y", "/etc" → a full path
+    if (!a || a === "~") return HOME; if (a.indexOf("~/") === 0) a = HOME + a.slice(1);
+    var parts = (a.charAt(0) === "/" ? a : cwd + "/" + a).split("/"), res = [];
+    parts.forEach(function (x) { if (!x || x === ".") return; if (x === "..") res.pop(); else res.push(x); });
+    return "/" + res.join("/");
+  }
+  function isDir(p) { return Array.isArray(FS[p]); }
+  function goHome() { location.href = {{ ("/" if has_endpoint("follow_me") else "https://nikiforos.vip/")|tojson }}; }
+  function run(raw) {
+    var argv = raw.trim().split(/\s+/), cmd = argv[0], args = argv.slice(1), flags = args.filter(function (a) { return a.charAt(0) === "-"; }).join(""),
+        rest = args.filter(function (a) { return a.charAt(0) !== "-"; }), p;
+    switch (cmd) {
+      case "help": line("back  cat  cd  clear  curl  date  echo  exit  help  history\nhome  hostname  id  ls  ping  pwd  uname  uptime  whoami", "d"); break;
+      case "home": goHome(); break;
+      case "back": case "exit": case "logout": back(); break;
+      case "pwd": line(cwd); break;
+      case "whoami": line("guest"); break;
+      case "id": line("uid=1001(guest) gid=1001(guest) groups=1001(guest)"); break;
+      case "hostname": line("nikiforos"); break;
+      case "date": line(new Date().toString()); break;
+      case "uname": line(/a/.test(flags) ? "Linux nikiforos 6.8.0-generic #1 SMP x86_64 GNU/Linux" : "Linux"); break;
+      case "uptime": var m = Math.floor((Date.now() - t0) / 60000); line(" " + new Date().toTimeString().slice(0, 8) + " up " + m + " min,  1 user,  load average: 0.00, 0.01, 0.05"); break;
+      case "echo": line(args.join(" ")); break;
+      case "clear": out.textContent = ""; break;
+      case "history": hist.forEach(function (h, n) { line("  " + (n + 1) + "  " + h); }); break;
+      case "cd": p = resolve(rest[0]);
+        if (isDir(p)) { cwd = p; setPrompt(); } else line("bash: cd: " + rest[0] + ": " + (p in FS ? "Not a directory" : "No such file or directory")); break;
+      case "ls": p = resolve(rest[0] || ".");
+        if (!(p in FS)) { line("ls: cannot access '" + rest[0] + "': No such file or directory"); break; }
+        var names = isDir(p) ? FS[p].slice() : [p.split("/").pop()], base = isDir(p) ? p : p.slice(0, p.lastIndexOf("/")) || "/";
+        if (/a/.test(flags) && isDir(p)) names = [".", ".."].concat(names);
+        if (/l/.test(flags)) names.forEach(function (n) { var full = n === "." ? p : n === ".." ? resolve(p + "/..") : (base === "/" ? "" : base) + "/" + n, d = isDir(full);
+          line((d ? "drwxr-xr-x" : "-rw-r--r--") + " 1 root root " + ("     " + (d ? 4096 : FS[full].length)).slice(-5) + " " + n + (d && n.charAt(0) !== "." ? "/" : "")); });
+        else if (names.length) line(names.map(function (n) { return n + (isDir((base === "/" ? "" : base) + "/" + n) ? "/" : ""); }).join("  "));
+        break;
+      case "cat": if (!rest.length) { line("cat: missing file operand"); break; }
+        rest.forEach(function (a) { var f = resolve(a); line(!(f in FS) ? "cat: " + a + ": No such file or directory" : isDir(f) ? "cat: " + a + ": Is a directory" : FS[f]); }); break;
+      case "curl": if (!rest.length) { line("curl: try 'curl --help' for more information"); break; }
+        var u = rest[0].replace(/^https?:\/\/[^\/]+/, "") || "/", ok = u === "/";
+        line(/I/.test(flags) ? "HTTP/1.1 " + (ok ? "200 OK" : "404 NOT FOUND") + "\nServer: nginx\nContent-Type: text/html; charset=utf-8" : ok ? FS["/var/www/nikiforos.vip/index.html"] : "<title>404 Not Found</title>", ok ? "" : "w"); break;
+      case "ping": var h = rest[0] || HOST.replace(/:\d+$/, ""); line("PING " + h + ": 56 data bytes");
+        [1, 2, 3].forEach(function (n) { setTimeout(function () { line("64 bytes from " + h + ": icmp_seq=" + n + " ttl=57 time=" + (9 + Math.random() * 6).toFixed(1) + " ms"); if (n === 3) line("3 packets transmitted, 3 received, 0% packet loss"); }, n * 450); }); break;
+      case "sudo": case "su": line("guest is not in the sudoers file."); break;
+      case "rm": case "mv": case "cp": case "touch": case "mkdir": case "nano": case "vim": case "vi": line(cmd + ": Permission denied"); break;
+      default: line("bash: " + cmd + ": command not found");
+    }
+  }
+  function enter(raw) { line(prompt() + " " + raw, "c"); if (raw.trim()) { hist.push(raw.trim()); run(raw); } hi = hist.length; }
+  // on arrival: the request that brought the visitor here, and its answer
+  var first = "curl -I https://" + HOST + PATH;
+  function intro() { line(prompt() + " " + first, "c"); line("HTTP/1.1 404 NOT FOUND", "w"); line("type help for the commands, home to leave", "d"); }
+  if (calm) intro(); else setTimeout(intro, 500);
+  inp.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { var v = inp.value; inp.value = ""; enter(v); }
+    else if (e.key === "ArrowUp") { if (hi > 0) inp.value = hist[--hi]; e.preventDefault(); }
+    else if (e.key === "ArrowDown") { inp.value = hi < hist.length - 1 ? hist[++hi] : (hi = hist.length, ""); e.preventDefault(); }
+    else if (e.key === "l" && e.ctrlKey) { out.textContent = ""; e.preventDefault(); }
+    else if (e.key === "Tab") {              // Tab completes a command or a file name, like bash
+      e.preventDefault(); var parts = inp.value.split(" "), w = parts[parts.length - 1], pool;
+      if (parts.length === 1) pool = CMDS; else { var cut = w.lastIndexOf("/"), dir = resolve(cut < 0 ? "." : w.slice(0, cut) || "/"); pool = (isDir(dir) ? FS[dir] : []).map(function (n) { return (cut < 0 ? "" : w.slice(0, cut + 1)) + n + (isDir((dir === "/" ? "" : dir) + "/" + n) ? "/" : ""); }); }
+      var hits = pool.filter(function (n) { return n.indexOf(w) === 0; });
+      if (hits.length === 1) { parts[parts.length - 1] = hits[0]; inp.value = parts.join(" ") + (hits[0].slice(-1) === "/" ? "" : " "); } else if (hits.length > 1) { line(prompt() + " " + inp.value, "c"); line(hits.join("  ")); }
+    }
+  });
+  box.addEventListener("click", function () { if (!String(getSelection())) inp.focus({ preventScroll: true }); });
+})();
+</script>
+{% endblock %}

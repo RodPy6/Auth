@@ -1,0 +1,165 @@
+/* nikiforos.vip polish layer: loaded last on every page (base.html), on top of every theme.
+   - the form panel (log in / sign up / recover and the step pages) as frosted glass, with lights behind
+   - tabs with a thumb that slides; the forms swap with a slide in the direction you went, and the
+     panel's height glides to fit (polish.js)
+   - modals: glass, a springy open, sub-pages that slide and fade
+   - page to page: the browser cross-fades and the panel morphs into its next size
+   Colours come from the theme's variables. Everything stands still for visitors who ask for less motion. */
+
+/* ---------- page to page (log in → password → verify …): no hard cut ---------- */
+@view-transition { navigation: auto; }
+.stage .panel { view-transition-name: nik-panel; }
+.stage .stage__photo { view-transition-name: nik-art; }
+::view-transition-group(nik-panel) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .85, .25, 1); }
+::view-transition-old(nik-panel) { animation: vt-out .22s ease both; }
+::view-transition-new(nik-panel) { animation: vt-in .4s .12s cubic-bezier(.2, .8, .25, 1) both; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+@keyframes vt-out { to { opacity: 0; filter: blur(6px); } }
+@keyframes vt-in { from { opacity: 0; filter: blur(8px); } }
+
+/* ---------- lights behind the glass (auth_base.html) ---------- */
+.glow-lights { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.glow-lights i { position: absolute; border-radius: 50%; filter: blur(80px); animation: glow-drift 16s ease-in-out infinite alternate; }
+.glow-lights i:nth-child(1) { right: 6vw; top: -10vh; width: 44vw; height: 44vw; max-width: 600px; max-height: 600px; background: radial-gradient(closest-side, rgba(var(--accent-rgb), .30), transparent); }
+.glow-lights i:nth-child(2) { right: 26vw; bottom: -18vh; width: 40vw; height: 40vw; max-width: 540px; max-height: 540px; background: radial-gradient(closest-side, rgba(var(--steel-rgb), .24), transparent); animation-duration: 21s; animation-direction: alternate-reverse; }
+.theme-vice .glow-lights { opacity: .5; }
+@keyframes glow-drift { to { transform: translate3d(-6vw, 5vh, 0) scale(1.15); } }
+.app-auth .stage { position: relative; z-index: 1; }
+
+/* ---------- the form panel: frosted glass ---------- */
+.stage .panel.glass {
+  border-radius: 32px; border: 1px solid rgba(255, 255, 255, .2);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .035) 42%, rgba(255, 255, 255, .07));
+  -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(1.08); backdrop-filter: blur(26px) saturate(185%) brightness(1.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(255, 255, 255, .1), inset 0 0 28px rgba(255, 255, 255, .05),
+              0 30px 70px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .25);
+}
+.stage .panel.glass::before {   /* the sheen; replaces the logo look's LED strip here */
+  content: ""; display: block; position: absolute; inset: 0; width: auto; height: auto; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, .15), transparent 55%), radial-gradient(90% 60% at 100% 100%, rgba(var(--accent-rgb), .10), transparent 60%);
+  box-shadow: none; animation: none; opacity: 1;
+}
+.stage .panel.glass > * { position: relative; z-index: 1; }
+.theme-vice .stage .panel.glass { background-color: rgba(12, 9, 26, .5); }
+@media (max-width: 599px) { .stage .panel.glass { border-radius: 26px; } }
+
+/* fields: glass wells that light up in the theme colour */
+.stage .input, dialog.modal .input, dialog.modal .textarea {
+  background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
+  transition: border-color .25s, box-shadow .3s, background .25s, transform .2s;
+}
+.stage .input:hover, dialog.modal .input:hover { border-color: rgba(255, 255, 255, .3); }
+.stage .input:focus, dialog.modal .input:focus, dialog.modal .textarea:focus {
+  background: rgba(255, 255, 255, .08); border-color: rgba(var(--accent-rgb), .8);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .3), 0 0 0 4px rgba(var(--accent-rgb), .16), 0 0 24px rgba(var(--accent-rgb), .18);
+}
+.stage .btn--block, dialog.modal .btn { transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s, background .25s, color .25s, border-color .25s; }
+.stage .btn--block:hover { transform: translateY(-1px); }
+.stage .btn--block:active, dialog.modal .btn:active { transform: scale(.975); }
+.stage .btn--block svg { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.stage .btn--block:hover svg { transform: translateX(4px); }
+
+/* ---------- tabs: one thumb that slides under the words ---------- */
+.tabs.has-thumb { position: relative; isolation: isolate; background: rgba(0, 0, 0, .32); border-color: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45); }
+.tabs__thumb {
+  position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 0; width: var(--tw, 0); border-radius: inherit;
+  transform: translateX(var(--tx, 0)); pointer-events: none;
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), .30), rgba(var(--accent-rgb), .14));
+  border: 1px solid rgba(var(--accent-rgb), .7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 18px rgba(var(--accent-rgb), .3), 0 4px 12px rgba(0, 0, 0, .35);
+}
+.tabs.is-ready .tabs__thumb { transition: transform .42s cubic-bezier(.3, 1.35, .45, 1), width .42s cubic-bezier(.3, 1.35, .45, 1); }
+.tabs.has-thumb .tab, .tabs.has-thumb .tab[aria-selected="true"] { background: none; box-shadow: none; border-color: transparent; }
+.tabs.has-thumb .tab { transition: color .3s; }
+.tabs.has-thumb .tab[aria-selected="true"] { color: #fff; text-shadow: 0 0 12px rgba(var(--accent-rgb), .6); }
+.theme-newyear .tabs.has-thumb .tab[aria-selected="true"] { color: #1a1408; text-shadow: none; }
+.theme-ops .tabs.has-thumb .tabs__thumb { border-radius: 10px; }
+.theme-christmas .tabs.has-thumb .tabs__thumb { background: linear-gradient(180deg, #d9525b, #b8343c); border-color: rgba(255, 220, 200, .35); }
+.theme-newyear .tabs.has-thumb .tabs__thumb { border-radius: 2px; background: linear-gradient(180deg, #ecd08a, #c9a051); border-color: transparent; }
+
+/* the form you switch to slides in from the side you went towards; its rows follow one by one */
+[role="tabpanel"].is-in-right { animation: pane-right .42s cubic-bezier(.2, .8, .25, 1) both; }
+[role="tabpanel"].is-in-left  { animation: pane-left .42s cubic-bezier(.2, .8, .25, 1) both; }
+@keyframes pane-right { from { opacity: 0; transform: translateX(34px); filter: blur(5px); } }
+@keyframes pane-left  { from { opacity: 0; transform: translateX(-34px); filter: blur(5px); } }
+[role="tabpanel"][class*="is-in-"] .form > * { animation: row-in .45s cubic-bezier(.2, .8, .25, 1) both; }
+[role="tabpanel"][class*="is-in-"] .form > :nth-child(1) { animation-delay: .05s; }
+[role="tabpanel"][class*="is-in-"] .form > :nth-child(2) { animation-delay: .10s; }
+[role="tabpanel"][class*="is-in-"] .form > :nth-child(3) { animation-delay: .15s; }
+[role="tabpanel"][class*="is-in-"] .form > :nth-child(4) { animation-delay: .20s; }
+[role="tabpanel"][class*="is-in-"] .form > :nth-child(n+5) { animation-delay: .25s; }
+@keyframes row-in { from { opacity: 0; transform: translateY(10px); } }
+.panel.is-resizing { overflow: hidden; }
+
+/* a page's own form arrives the same way when the page opens */
+.stage .panel > .form > *, .stage .panel > [role="tabpanel"]:not([hidden]):not([class*="is-in-"]) .form > * { animation: row-in .5s cubic-bezier(.2, .8, .25, 1) both; }
+.stage .panel .form > :nth-child(1) { animation-delay: .30s; } .stage .panel .form > :nth-child(2) { animation-delay: .36s; }
+.stage .panel .form > :nth-child(3) { animation-delay: .42s; } .stage .panel .form > :nth-child(n+4) { animation-delay: .48s; }
+.steps__bar span { transition: background .5s, box-shadow .5s; }
+.steps__bar span.is-done:last-of-type, .steps__bar span.is-done:has(+ span:not(.is-done)) { animation: step-pop .6s .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes step-pop { from { transform: scaleX(.2); opacity: .3; } }
+.steps__bar span { transform-origin: left; }
+
+/* ---------- modals ---------- */
+dialog.modal.glass, dialog.modal {
+  border-radius: 30px; border: 1px solid rgba(255, 255, 255, .2);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03) 42%, rgba(255, 255, 255, .06)), rgba(14, 16, 20, .72);
+  -webkit-backdrop-filter: blur(30px) saturate(185%); backdrop-filter: blur(30px) saturate(185%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 30px rgba(255, 255, 255, .04), 0 40px 100px rgba(0, 0, 0, .65);
+}
+.theme-vice dialog.modal { background: linear-gradient(135deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03) 42%, rgba(255, 255, 255, .06)), rgba(14, 10, 30, .78); }
+dialog.modal::backdrop, .theme-ops dialog.modal::backdrop { background: rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(10px) saturate(120%); backdrop-filter: blur(10px) saturate(120%); }
+dialog.modal[open] { animation: modal-pop .5s cubic-bezier(.25, 1.25, .4, 1) both; }
+dialog.modal.is-closing { animation: modal-drop .26s cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes modal-pop  { from { opacity: 0; transform: translateY(26px) scale(.92); filter: blur(8px); } 60% { filter: blur(0); } }
+@keyframes modal-drop { to   { opacity: 0; transform: translateY(14px) scale(.96); filter: blur(4px); } }
+/* what is inside follows the frame in */
+dialog.modal[open]:not(.is-closing) .modal__head { animation: row-in .45s .12s cubic-bezier(.2, .8, .25, 1) both; }
+dialog.modal[open]:not(.is-closing) .who { animation: row-in .45s .18s cubic-bezier(.2, .8, .25, 1) both; }
+dialog.modal[open]:not(.is-closing) .action-list > * { animation: row-in .45s cubic-bezier(.2, .8, .25, 1) both; }
+dialog.modal[open]:not(.is-closing) .action-list > :nth-child(1) { animation-delay: .22s; } dialog.modal[open]:not(.is-closing) .action-list > :nth-child(2) { animation-delay: .27s; }
+dialog.modal[open]:not(.is-closing) .action-list > :nth-child(3) { animation-delay: .32s; } dialog.modal[open]:not(.is-closing) .action-list > :nth-child(4) { animation-delay: .37s; }
+dialog.modal[open]:not(.is-closing) .action-list > :nth-child(n+5) { animation-delay: .42s; }
+dialog.modal[open]:not(.is-closing):not([data-views]) > *:not(.modal__head):not(.modal__grab) { animation: row-in .45s .16s cubic-bezier(.2, .8, .25, 1) both; }
+/* sub-pages: a springier slide; the page you leave fades and shrinks back a little, the new one comes forward */
+.views { transition: height .46s cubic-bezier(.3, 1.2, .45, 1); }
+.views__track { transition: transform .46s cubic-bezier(.3, 1.12, .45, 1); }
+.view { transition: opacity .3s ease, transform .46s cubic-bezier(.3, 1.12, .45, 1), filter .3s; }
+.view[aria-hidden="true"] { opacity: 0; transform: scale(.96); filter: blur(4px); }
+.modal__head .title { transition: opacity .16s ease, transform .16s ease; }
+.modal__head .title.is-swapping { transform: translateY(4px); }
+.modal__back { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }
+.modal__back:hover { transform: translateX(-3px); }
+/* the rows of the account list */
+.action { transition: background .25s, border-color .25s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.action:hover { transform: translateX(3px); }
+.action__chev { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.action:hover .action__chev { transform: translateX(4px); }
+.who { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .glow-lights i, [role="tabpanel"][class*="is-in-"], [role="tabpanel"] .form > *, .stage .panel .form > *, .steps__bar span,
+  dialog.modal[open], dialog.modal.is-closing, dialog.modal[open] .modal__head, dialog.modal[open] .who, dialog.modal[open] .action-list > *,
+  dialog.modal[open] > * { animation: none !important; }
+  .tabs__thumb, .views, .views__track, .view { transition: none !important; }
+  .view[aria-hidden="true"] { transform: none; filter: none; }
+}
+
+/* the sign-up tab while there is no invitation yet: a link to the invitation page that looks like its neighbours */
+.tab--link { display: grid; place-items: center; text-decoration: none; }
+
+/* ---------- Cloudflare Turnstile on the sign-up and recovery forms (nikiforos_auth.html) ----------
+   Centred, with the same gap as the other fields. The widget is 300px wide; on the narrowest phones it is
+   scaled down a little so it never sticks out of the panel. */
+.turnstile-field { display: grid; justify-items: center; gap: 8px; min-height: 65px; }
+.turnstile-field .cf-turnstile { min-height: 65px; max-width: 100%; border-radius: 10px; }
+.turnstile-field .cf-turnstile iframe { display: block; border-radius: 10px; }
+.turnstile-field__msg { margin: 0; font-size: 13px; font-weight: 600; color: var(--danger, #ff8c98); text-align: center; }
+.turnstile-field.is-nudged { animation: ts-nudge .45s cubic-bezier(.3, .7, .4, 1); }
+@keyframes ts-nudge { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-2px); } }
+@media (max-width: 360px) {
+  .turnstile-field .cf-turnstile { transform: scale(.88); transform-origin: top center; margin-bottom: -8px; }
+}
+@media (prefers-reduced-motion: reduce) { .turnstile-field.is-nudged { animation: none; } }

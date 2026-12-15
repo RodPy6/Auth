@@ -1,0 +1,40 @@
+{# drawn for the landing page from the apps' code; colours and motion come from landing.css (.dg …). #}
+<svg class="dg" viewBox="0 0 1200 640" role="img" aria-labelledby="dg6-t dg6-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg6-t">How Download Apps works</title><desc id="dg6-d">The admin uploads a zip in Admin Superpowers. The names inside the zip decide the operating system, a row is added to the central database starting at admin-only clearance, and the zip is saved under that row's id. A visitor's role comes from Auth; Download Apps lists only the apps their clearance allows, checks it again on download and sends the file named after the app and its system.</desc>
+<g class="dg-group"><rect x="20" y="20" width="1160" height="262" rx="22"/><text x="38" y="44">THE ADMIN UPLOADS</text></g>
+<g class="dg-group"><rect x="20" y="300" width="1160" height="320" rx="22"/><text x="38" y="324">A FRIEND DOWNLOADS</text></g>
+<path class="dg-edge dg-flow" d="M224 103 L260 103"/>
+<path class="dg-head dg-flow" d="M260 103 L250.0 107.6 L250.0 98.4z"/>
+<path class="dg-edge dg-flow" d="M480 103 L516 103"/>
+<path class="dg-head dg-flow" d="M516 103 L506.0 107.6 L506.0 98.4z"/>
+<path class="dg-edge dg-own" d="M816 103 L852 103"/>
+<path class="dg-head dg-own" d="M852 103 L842.0 107.6 L842.0 98.4z"/>
+<path class="dg-edge dg-own" d="M370 140 L370.0 217.0 Q370 229 382.0 229.0 L852 229"/>
+<path class="dg-head dg-own" d="M852 229 L842.0 233.6 L842.0 224.4z"/>
+<path class="dg-edge dg-flow" d="M224 383 L260 383"/>
+<path class="dg-head dg-flow" d="M260 383 L250.0 387.6 L250.0 378.4z"/>
+<path class="dg-edge dg-flow" d="M480 383 L516 383"/>
+<path class="dg-head dg-flow" d="M516 383 L506.0 387.6 L506.0 378.4z"/>
+<path class="dg-head dg-flow" d="M480 383 L490.0 378.4 L490.0 387.6z"/>
+<path class="dg-edge dg-ok" d="M370 420 L370 494"/>
+<path class="dg-head dg-ok" d="M370 494 L365.4 484.0 L374.6 484.0z"/>
+<path class="dg-edge dg-ok" d="M560 542 L596 542"/>
+<path class="dg-head dg-ok" d="M596 542 L586.0 546.6 L586.0 537.4z"/>
+<path class="dg-edge dg-dash" d="M1004 262 L1004 300"/>
+<path class="dg-edge dg-dash" d="M1004 300 L1004.0 444.0 Q1004 456 992.0 456.0 L758.0 456.0 Q746 456 746.0 468.0 L746 494"/>
+<path class="dg-head dg-dash" d="M746 494 L741.4 484.0 L750.6 484.0z"/>
+<path class="dg-edge dg-bad" d="M816 400 L1032.0 400.0 Q1044 400 1044.0 412.0 L1044 494"/>
+<path class="dg-head dg-bad" d="M1044 494 L1039.4 484.0 L1048.6 484.0z"/>
+<g class="dg-node dg-node--user"><rect x="44" y="66" width="180" height="74" rx="16"/><text class="dg-title" x="134.0" y="91.0">You · admin</text><text class="dg-sub" x="134.0" y="110.0">a .zip, a name</text><text class="dg-sub" x="134.0" y="126.0">a description</text></g>
+<g class="dg-node dg-node--app"><rect x="260" y="66" width="220" height="74" rx="16"/><text class="dg-title" x="370.0" y="91.0">Admin Superpowers</text><text class="dg-sub" x="370.0" y="110.0">/download_my_apps/new</text><text class="dg-sub" x="370.0" y="126.0">rejects anything but .zip</text></g>
+<g class="dg-node dg-node--plain"><rect x="516" y="60" width="300" height="86" rx="16"/><text class="dg-title dg-title--sm" x="666.0" y="81.8">read_zip</text><text class="dg-sub" x="666.0" y="100.8">looks at the names inside:</text><text class="dg-sub" x="666.0" y="116.8">.app/ · .dmg · .pkg → macOS</text><text class="dg-sub" x="666.0" y="132.8">.exe · .msi → Windows · .apk → …</text></g>
+<g class="dg-node dg-db"><path class="dg-db__body" d="M852 58 v80 a152.0 11 0 0 0 304 0 v-80 a152.0 11 0 0 0 -304 0z"/><path class="dg-db__lid" d="M852 58 a152.0 11 0 0 0 304 0"/><text class="dg-title dg-title--sm" x="1004.0" y="89.8">Central DB · MySQL</text><text class="dg-sub" x="1004.0" y="107.8">downloadable_applications</text><text class="dg-sub" x="1004.0" y="122.8">name · extension · os</text><text class="dg-sub" x="1004.0" y="137.8">clearance starts at 3 (admin)</text></g>
+<g class="dg-node dg-node--plain"><rect x="852" y="196" width="304" height="66" rx="16"/><text class="dg-title dg-title--sm" x="1004.0" y="223.8">Apps folder</text><text class="dg-sub" x="1004.0" y="242.8">the zip saved as &lt;id&gt;</text></g>
+<g class="dg-label dg-own"><rect x="516.8" y="218" width="186.4" height="22" rx="11"/><text x="610" y="233">file named by the row's id</text></g>
+<g class="dg-node dg-node--user"><rect x="44" y="346" width="180" height="74" rx="16"/><text class="dg-title" x="134.0" y="379.0">You</text><text class="dg-sub" x="134.0" y="398.0">signed in</text></g>
+<g class="dg-node dg-node--app"><rect x="260" y="346" width="220" height="74" rx="16"/><text class="dg-title" x="370.0" y="379.0">Download Apps</text><text class="dg-sub" x="370.0" y="398.0">downloads.nikiforos.vip</text></g>
+<g class="dg-node dg-node--app"><rect x="516" y="346" width="300" height="74" rx="16"/><text class="dg-title" x="666.0" y="371.0">Auth</text><text class="dg-sub" x="666.0" y="390.0">/api/download_my_apps/give_user_role</text><text class="dg-sub" x="666.0" y="406.0">→ user · trusted · admin</text></g>
+<g class="dg-node dg-node--ok"><rect x="260" y="494" width="300" height="96" rx="16"/><text class="dg-title" x="410.0" y="522.0">The list</text><text class="dg-sub" x="410.0" y="541.0">active apps with clearance ≤ yours</text><text class="dg-sub" x="410.0" y="557.0">user 1 · trusted 2 · admin 3</text><text class="dg-sub" x="410.0" y="573.0">in tabs by operating system</text></g>
+<g class="dg-node dg-node--ok"><rect x="596" y="494" width="300" height="96" rx="16"/><text class="dg-title" x="746.0" y="522.0">Download</text><text class="dg-sub" x="746.0" y="541.0">clearance checked again</text><text class="dg-sub" x="746.0" y="557.0">the zip arrives as</text><text class="dg-sub" x="746.0" y="573.0">name_os.extension</text></g>
+<g class="dg-node dg-node--bad"><rect x="932" y="494" width="224" height="96" rx="16"/><text class="dg-title" x="1044.0" y="530.0">Role unknown</text><text class="dg-sub" x="1044.0" y="549.0">Auth didn't answer:</text><text class="dg-sub" x="1044.0" y="565.0">apps stay hidden</text></g>
+</svg>

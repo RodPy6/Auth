@@ -1,0 +1,230 @@
+/* nikiforos.vip seasonal looks: "christmas" and "newyear".
+   They reuse the logo look's page structure (body class theme-ops: terminal, wheel, panels keep working)
+   but replace its whole look. No green anywhere; the logo only appears tiny and in greyscale, in place
+   of the ">" prompt next to the site name. Christmas has a snowman where the big logo used to be.
+     body.theme-christmas   warm evening: wine-dark room, golden bokeh, cranberry red, serif capitals
+     body.theme-newyear     black and gold art deco: gold frame, glitter, gold capitals
+   Loaded by base.html on every page (the 403 page has its own copy of the colours). */
+
+/* ========================================= shared ========================================= */
+.theme-christmas, .theme-newyear { --font-mono: var(--font-display); }        /* no terminal type */
+.theme-christmas .ops-bg, .theme-newyear .ops-bg { z-index: -1; }
+.theme-christmas .page, .theme-newyear .page { z-index: auto; }
+.theme-christmas .panel::before, .theme-newyear .panel::before { display: none; }
+
+/* the logo: tiny, greyscale, where the ">" prompt was (site name, home/landing/admin terminal) */
+.theme-christmas .brand__prompt, .theme-newyear .brand__prompt {
+  display: inline-block; flex: none; width: 22px; height: 22px; margin-right: 9px; font-size: 0; color: transparent;
+  border-radius: 50%; background: url("img/ops-logo.webp") 46% 42% / 150% no-repeat;
+  filter: grayscale(1) contrast(1.1); opacity: .75; text-shadow: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .18);
+}
+/* the big logo pictures go */
+.theme-christmas .stage__photo img, .theme-newyear .stage__photo img,
+.theme-christmas .ops-art img, .theme-newyear .ops-art img,
+.theme-christmas .ops-screen, .theme-newyear .ops-screen,
+.theme-christmas .land__avatar, .theme-newyear .land__avatar { display: none; }
+.theme-newyear .ops-art, .theme-newyear .stage__photo { display: none; }
+@media (min-width: 920px) {   /* New Year login: just the panel, centred */
+  .theme-newyear .stage { grid-template-columns: minmax(400px, 460px); justify-content: center; }
+}
+
+/* ======================================== Christmas ======================================== */
+.theme-christmas {
+  --bg: #170e10;
+  --ink: #fbf4ea; --ink-soft: #e6d9cb; --ink-dim: #b4a596;
+  --accent: #e2575e; --accent-hot: #ffe2dc; --accent-deep: #6e1519;
+  --accent-rgb: 226, 87, 94; --accent-tint: #ffe9e4;
+  --steel: #e8c27a; --steel-rgb: 232, 194, 122;          /* bauble gold, the second colour */
+  --red: #ff7a59; --red-rgb: 255, 122, 89;
+  --serif: "Alegreya", Georgia, "Times New Roman", serif;
+}
+.theme-christmas .ops-bg {
+  background:
+    radial-gradient(60% 50% at 85% 15%, rgba(232, 194, 122, .14), transparent 70%),
+    radial-gradient(50% 45% at 10% 95%, rgba(226, 87, 94, .14), transparent 70%),
+    linear-gradient(165deg, #241417 0%, #160d0f 55%, #1d1210 100%);
+}
+.theme-christmas .ops-bg::before {   /* bokeh: big soft circles of fairy light */
+  inset: 0; filter: blur(2px); animation: season-glow 9s ease-in-out infinite;
+  background:
+    radial-gradient(circle 60px at 80% 18%, rgba(255, 214, 140, .26), transparent 70%),
+    radial-gradient(circle 42px at 90% 36%, rgba(255, 196, 120, .2), transparent 70%),
+    radial-gradient(circle 70px at 93% 64%, rgba(255, 228, 180, .14), transparent 70%),
+    radial-gradient(circle 36px at 70% 44%, rgba(226, 87, 94, .2), transparent 70%),
+    radial-gradient(circle 54px at 62% 10%, rgba(255, 240, 210, .12), transparent 70%),
+    radial-gradient(circle 48px at 8% 20%, rgba(255, 206, 130, .14), transparent 70%),
+    radial-gradient(circle 30px at 22% 62%, rgba(255, 228, 180, .12), transparent 70%),
+    radial-gradient(circle 64px at 34% 94%, rgba(226, 87, 94, .12), transparent 70%);
+}
+.theme-christmas .ops-bg::after {   /* a few flakes drifting down */
+  inset: -100% 0 0 0; opacity: 1;
+  background-image:
+    radial-gradient(1.6px 1.6px at 20px 30px, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(1.2px 1.2px at 140px 110px, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(2px 2px at 90px 190px, rgba(255, 255, 255, .45), transparent 60%);
+  background-size: 220px 240px, 260px 250px, 300px 280px;
+  animation: season-snow 34s linear infinite;
+}
+@keyframes season-snow { to { transform: translateY(50%); } }
+@keyframes season-glow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+
+/* the snowman, where the big logo was: next to the login panel, bottom-left on home, above the AI chat box */
+.theme-christmas .stage__photo, .theme-christmas .ops-art {
+  background: url("img/snowman.svg") center bottom / contain no-repeat;
+}
+.theme-christmas .stage__photo { aspect-ratio: 400 / 460; max-width: 420px; justify-self: center; animation: season-bob 6s ease-in-out infinite; }
+.theme-christmas .ops-art { aspect-ratio: 400 / 460; opacity: 1; animation: season-bob 6s ease-in-out infinite; }
+.theme-christmas .ops-art::before { display: none; }
+.theme-christmas.page-home .ops-art { width: min(34vh, 26vw, 320px); left: 3vw; bottom: 2vh; }
+.theme-christmas .ops-art--chat { width: clamp(110px, 12vw, 170px); opacity: .9; }
+@keyframes season-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+@media (max-width: 919px) { .theme-christmas .stage__photo { max-width: 180px; margin-bottom: -6px; } }
+
+/* panels: warm, softly frosted */
+.theme-christmas .glass {
+  background: rgba(30, 18, 20, .74); border: 1px solid rgba(232, 194, 122, .22); border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 240, 220, .06);
+}
+/* headings: classic serif capitals, like a card */
+.theme-christmas .title, .theme-christmas .land__name, .theme-christmas .url-h1 {
+  font-family: var(--serif); font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  color: #fff8ee; text-shadow: 0 2px 24px rgba(0, 0, 0, .6);
+}
+.theme-christmas .title { font-size: clamp(26px, 5vw, 34px); }
+.theme-christmas .land__name { font-size: clamp(34px, 5.6vw, 62px); line-height: 1.05; }
+.theme-christmas .brand { font-family: var(--serif); font-weight: 700; letter-spacing: .04em; }
+.theme-christmas .brand__cursor, .theme-christmas .term__cursor { background: var(--steel); box-shadow: 0 0 10px rgba(232, 194, 122, .7); border-radius: 3px; }
+.theme-christmas .land__role, .theme-christmas .admin__kicker { color: var(--steel); }
+.theme-christmas .btn {
+  border-radius: 10px; background: #c7414a; color: #fff8ee; letter-spacing: .03em;
+  box-shadow: 0 0 0 1px rgba(255, 220, 210, .18), 0 10px 26px rgba(0, 0, 0, .45);
+}
+.theme-christmas .btn:hover { background: #d9525a; color: #fff; box-shadow: 0 0 0 1px rgba(255, 220, 210, .35), 0 0 26px rgba(226, 87, 94, .35), 0 10px 26px rgba(0, 0, 0, .45); }
+.theme-christmas .btn--ghost { background: rgba(0, 0, 0, .18); color: #fbf4ea; box-shadow: inset 0 0 0 1px rgba(251, 244, 234, .55); }
+.theme-christmas .btn--ghost:hover { background: rgba(251, 244, 234, .1); color: #fff; box-shadow: inset 0 0 0 1px #fbf4ea; }
+.theme-christmas .tabs { border-radius: 12px; }
+.theme-christmas .tab[aria-selected="true"] { background: #c7414a; color: #fff8ee; }
+
+/* ========================================= New Year ========================================= */
+.theme-newyear {
+  --bg: #0b0b0c;
+  --ink: #f2eee6; --ink-soft: #cfc8ba; --ink-dim: #9c9486;
+  --accent: #d9b464; --accent-hot: #fff0c8; --accent-deep: #5b4210;
+  --accent-rgb: 217, 180, 100; --accent-tint: #fff4da;
+  --steel: #b8ad98; --steel-rgb: 184, 173, 152;          /* warm silver */
+  --red: #ff6b6b; --red-rgb: 255, 107, 107;
+  --gold-text: linear-gradient(180deg, #fff3cf 0%, #e9c77c 45%, #b8893b 100%);
+}
+.theme-newyear .ops-bg {
+  background:
+    radial-gradient(55% 40% at 50% 0%, rgba(217, 180, 100, .12), transparent 70%),
+    radial-gradient(40% 35% at 100% 100%, rgba(217, 180, 100, .06), transparent 70%),
+    linear-gradient(180deg, #121212, #08080a);
+}
+.theme-newyear .ops-bg::before {   /* glitter that twinkles, thicker near the top */
+  inset: 0; animation: season-twinkle 4s ease-in-out infinite;
+  background-image:
+    radial-gradient(1.4px 1.4px at 40px 60px, rgba(255, 233, 180, .9), transparent 60%),
+    radial-gradient(1px 1px at 150px 30px, rgba(255, 255, 255, .8), transparent 60%),
+    radial-gradient(1.8px 1.8px at 230px 140px, rgba(217, 180, 100, .85), transparent 60%),
+    radial-gradient(1px 1px at 90px 190px, rgba(255, 240, 200, .7), transparent 60%);
+  background-size: 240px 210px, 280px 240px, 320px 280px, 260px 220px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .35) 60%, rgba(0, 0, 0, .15) 100%);
+          mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .35) 60%, rgba(0, 0, 0, .15) 100%);
+}
+.theme-newyear .ops-bg::after {   /* the thin gold frame around the page */
+  inset: 14px; opacity: 1; background: none; border: 1px solid rgba(217, 180, 100, .45);
+  box-shadow: inset 0 0 0 5px rgba(11, 11, 12, 1), inset 0 0 0 6px rgba(217, 180, 100, .22);
+}
+/* the coming year in gold, with the countdown to midnight under it (base.html + newyear.js).
+   It sits behind the page's content, in the bottom-left corner; in the chat, to the right above the message box. */
+.ny { position: fixed; left: clamp(30px, 4.5vw, 70px); bottom: clamp(34px, 6vh, 64px); z-index: -1; pointer-events: none;
+  display: flex; flex-direction: column; align-items: flex-start; }
+.ny[hidden] { display: none; }
+.ny__year { font-family: var(--font-display); font-weight: 800; font-size: clamp(64px, 11vw, 160px); line-height: .9; letter-spacing: .04em;
+  background: linear-gradient(180deg, #fff6dc 0%, #f0cf85 38%, #b8893b 72%, #7a5a1f 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 26px rgba(217, 180, 100, .28)); }
+.ny__clock { margin-top: 12px; padding: 7px 12px 6px; border: 1px solid rgba(217, 180, 100, .4); white-space: pre;
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(12px, 1.3vw, 15px); letter-spacing: .22em; text-transform: uppercase;
+  font-variant-numeric: tabular-nums; color: #f2deb0; background: rgba(11, 11, 12, .55); }
+.ny--arrived .ny__clock { color: #1a1408; background: linear-gradient(180deg, #ecd08a, #c9a051); border-color: transparent; }
+.ny-party .ny__year { animation: ny-pulse 1.1s ease-in-out infinite; }
+@keyframes ny-pulse { 50% { filter: drop-shadow(0 0 44px rgba(255, 226, 160, .75)); transform: scale(1.03); } }
+/* pages with one centred column (Shorties, admin): small enough to stay in the empty margin beside it */
+.app-url .ny, .app-admin .ny { left: 34px; }
+.app-url .ny__year, .app-admin .ny__year { font-size: clamp(44px, calc((100vw - 860px) / 5.6), 120px); }
+.app-admin .ny__year { font-size: clamp(44px, calc((100vw - 1160px) / 5.6), 120px); }
+@media (max-width: 1560px) { .app-admin .ny { display: none; } }   /* the admin's column is wide: no room beside it */
+.app-ai .ny { left: auto; right: 34px; bottom: 118px; align-items: flex-end; }
+.app-ai .ny__year { font-size: clamp(48px, 7vw, 96px); }
+@media (max-width: 899px) {
+  .ny { left: 26px; bottom: 30px; opacity: .55; }
+  .ny__year, .app-ai .ny__year { font-size: 54px; }
+  .ny__clock { font-size: 11px; margin-top: 8px; }
+  .app-ai .ny { right: 22px; bottom: 104px; }
+}
+/* the fireworks: above everything, but clicks pass straight through */
+.ny-sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9000; pointer-events: none; }
+
+@keyframes season-twinkle { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+.theme-newyear .glass {
+  background: rgba(14, 14, 15, .86); border: 1px solid rgba(217, 180, 100, .4); border-radius: 4px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .7), inset 0 0 0 4px rgba(14, 14, 15, .86), inset 0 0 0 5px rgba(217, 180, 100, .14);
+}
+.theme-newyear .title, .theme-newyear .land__name, .theme-newyear .url-h1 {
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: .12em;
+  background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 2px 14px rgba(217, 180, 100, .25));
+}
+.theme-newyear .title { font-size: clamp(22px, 4.4vw, 30px); }
+.theme-newyear .land__name { font-size: clamp(30px, 5vw, 56px); line-height: 1.1; }
+.theme-newyear .brand { letter-spacing: .14em; text-transform: uppercase; font-size: 15px; }
+.theme-newyear .brand__cursor, .theme-newyear .term__cursor { background: var(--accent); box-shadow: 0 0 10px rgba(217, 180, 100, .7); border-radius: 0; }
+.theme-newyear .land__role, .theme-newyear .admin__kicker { color: var(--accent); letter-spacing: .2em; }
+.theme-newyear .btn {
+  border-radius: 2px; background: linear-gradient(180deg, #ecd08a, #c9a051); color: #1a1408;
+  text-transform: uppercase; letter-spacing: .14em; font-size: .9em;
+  box-shadow: 0 0 0 1px rgba(255, 230, 170, .35), 0 10px 26px rgba(0, 0, 0, .55);
+}
+.theme-newyear .btn:hover { background: linear-gradient(180deg, #f6dc9c, #d6ae5e); color: #120e05; box-shadow: 0 0 0 1px rgba(255, 230, 170, .6), 0 0 26px rgba(217, 180, 100, .35), 0 10px 26px rgba(0, 0, 0, .55); }
+.theme-newyear .btn--ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px rgba(217, 180, 100, .7); }
+.theme-newyear .btn--ghost:hover { background: rgba(217, 180, 100, .1); color: #fff0c8; box-shadow: inset 0 0 0 1px var(--accent); }
+.theme-newyear .input, .theme-newyear .textarea { border-radius: 2px; }
+.theme-newyear .tabs, .theme-newyear .tab { border-radius: 2px; }
+.theme-newyear .tab[aria-selected="true"] { background: linear-gradient(180deg, #ecd08a, #c9a051); color: #1a1408; }
+
+/* ========================================== apps ========================================== */
+/* Shorties (URL shortener): its artwork is green, so in the seasons only its name and note show */
+.app-url.theme-ops.theme-christmas { --cyan: #e8c27a; --cyan-rgb: 232, 194, 122; }
+.app-url.theme-ops.theme-newyear   { --cyan: #f2e2b8; --cyan-rgb: 242, 226, 184; }
+.theme-christmas .url-logo img, .theme-newyear .url-logo img,
+.theme-christmas .url-fail__logo, .theme-newyear .url-fail__logo { display: none; }
+.theme-christmas .url-logo, .theme-newyear .url-logo { padding: 18px 0 8px; }
+.theme-christmas .url-name { font-family: var(--serif); text-transform: uppercase; letter-spacing: .08em; color: #fff8ee; text-shadow: 0 0 22px rgba(232, 194, 122, .35); }
+.theme-newyear .url-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .16em;
+  background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.theme-christmas .url-note { color: #e8c27a; }
+.theme-newyear .url-note { color: #cdb27a; }
+
+/* admin: "online" in the season's colour instead of green; the theme swatches */
+.theme-christmas .dot--up { background: #e8c27a; box-shadow: 0 0 8px rgba(232, 194, 122, .8); }
+.theme-newyear .dot--up { background: #f2e2b8; box-shadow: 0 0 8px rgba(242, 226, 184, .8); }
+.sw--christmas i:first-child { background: #c7414a; } .sw--christmas i:last-child { background: #e8c27a; }
+.sw--christmas { --sw-glow: rgba(226, 87, 94, .35); }
+.sw--newyear i:first-child { background: #0b0b0c; } .sw--newyear i:last-child { background: #d9b464; }
+.sw--newyear { --sw-glow: rgba(217, 180, 100, .35); }
+.app-admin.theme-newyear .card__icon { border-radius: 2px; }
+.app-admin.theme-newyear .card { border-radius: 4px; }
+.app-admin.theme-christmas .admin__hero, .app-admin.theme-newyear .admin__hero { gap: 0; }
+
+/* people who prefer less motion: still lights, glitter and snowman */
+@media (prefers-reduced-motion: reduce) {
+  .theme-christmas .ops-bg::before, .theme-christmas .ops-bg::after, .theme-newyear .ops-bg::before,
+  .theme-christmas .stage__photo, .theme-christmas .ops-art, .ny-party .ny__year { animation: none; }
+}
+
+/* app icons on the home wheel: their artwork is green/teal, so in the seasons they go warm monochrome */
+.theme-christmas .tile__mark--photo img { filter: grayscale(1) sepia(.35) saturate(1.4) hue-rotate(-12deg) brightness(.95); }
+.theme-newyear .tile__mark--photo img { filter: grayscale(1) sepia(.5) saturate(1.2) brightness(.95); }

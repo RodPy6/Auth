@@ -1,0 +1,133 @@
+{% extends "auth_base.html" %}
+{% from "_macros.html" import password_field, arrow %}
+{#
+  Rendered by GET /auth and GET /recover_password.
+  Three tabs: log in (POST /log_in), sign up (POST /sign_up), recover (POST /recover_password).
+  Sign up and recover carry a Cloudflare Turnstile check: the widget adds the hidden field
+  cf-turnstile-response, which the server verifies. The site key (the public one) comes from the context_processor as turnstile_site_key.
+  The recover tab opens by default on /recover_password; #signup / #recover also select a tab.
+#}
+{% set start = "recover" if request.endpoint == "recover_password" else "login" %}
+{# The invitation step (the 403 page) is gone from the Flask app, so the sign-up tab is a normal tab.
+   If that route ever comes back, the tab again leads there until session["invitation"] is set. #}
+{% set invited = session.get("invitation") or not has_endpoint("who_told_you_you_can_fish_here") %}
+
+
+{% block head %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endblock %}
+
+{% block title %}{{ t("Σύνδεση · nikiforos.vip") }}{% endblock %}
+{% block heading %}{{ t("Καλώς ήρθες.") }}{% endblock %}
+{% block lede %}{{ t("Συνδέσου για να μπεις στις εφαρμογές του nikiforos.vip.") }}{% endblock %}
+
+{% block corner %}
+{# top-right corner: the landing page, once the landing_page route exists #}
+{% if has_endpoint("landing_page") %}
+<a class="btn btn--ghost btn--sm dev-link dev-link--corner" href="{{ url_for('landing_page') }}" aria-label="{{ t("Ο developer") }}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-5-6-5"/><path d="M12 19h8"/></svg>
+  <span class="dev-link__label">{{ t("Ο developer") }}</span>
+</a>
+{% endif %}
+{% endblock %}
+
+{% block panel %}
+<div class="tabs" role="tablist" aria-label="{{ t("Λογαριασμός") }}">
+  <button class="tab" role="tab" id="tab-login" aria-controls="panel-login" data-hash="login"
+          aria-selected="{{ 'true' if start == 'login' else 'false' }}" tabindex="{{ 0 if start == 'login' else -1 }}">{{ t("Σύνδεση") }}</button>
+  {% if invited %}
+  <button class="tab" role="tab" id="tab-signup" aria-controls="panel-signup" data-hash="signup"
+          aria-selected="false" tabindex="-1">{{ t("Εγγραφή") }}</button>
+  {% else %}
+  {# no invitation in the session yet: the sign-up tab is a plain link to the invitation (403) page #}
+  <a class="tab tab--link" id="tab-signup" href="{{ url_for('who_told_you_you_can_fish_here') }}">{{ t("Εγγραφή") }}</a>
+  {% endif %}
+  <button class="tab" role="tab" id="tab-recover" aria-controls="panel-recover" data-hash="recover"
+          aria-selected="{{ 'true' if start == 'recover' else 'false' }}" tabindex="{{ 0 if start == 'recover' else -1 }}">{{ t("Ανάκτηση") }}</button>
+</div>
+
+{# ---------- log in ---------- #}
+<div role="tabpanel" id="panel-login" aria-labelledby="tab-login"{% if start != "login" %} hidden{% endif %}>
+  <form class="form" method="post" action="{{ url_for('log_in') }}" data-busy>
+    <div class="field">
+      <label for="login-id">{{ t("Username ή email") }}</label>
+      <input class="input" id="login-id" name="email_address" type="text" required
+             autocomplete="username" autocapitalize="off" spellcheck="false">
+    </div>
+    {{ password_field("login-password", "password", "Κωδικός") }}
+    <button class="btn btn--block" type="submit">{{ t("Σύνδεση") }} {{ arrow() }}</button>
+    <p class="form-row">
+      <span class="hint-text">{{ t("Ξέχασες τον κωδικό;") }}</span>
+      <a class="link" href="{{ url_for('recover_password') }}">{{ t("Ανάκτηση κωδικού") }}</a>
+    </p>
+  </form>
+</div>
+
+{# ---------- sign up: step 1 of 3 (email + username) → register_password → verify_email.
+     Only rendered with session["invitation"]; /sign_up itself also checks it. ---------- #}
+{% if invited %}
+<div role="tabpanel" id="panel-signup" aria-labelledby="tab-signup" hidden>
+  <form class="form" method="post" action="{{ url_for('sign_up') }}" data-busy>
+    <div class="field">
+      <label for="signup-email">Email</label>
+      <input class="input" id="signup-email" name="users_email_address" type="email" required
+             autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label for="signup-username">Username</label>
+      <input class="input" id="signup-username" name="username" type="text" required
+             autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="nikiforos">
+    </div>
+    <p class="hint-text">{{ t("Θα σταλεί ένας κωδικός επιβεβαίωσης σε αυτή τη διεύθυνση email.") }}</p>
+    <div class="turnstile-field">
+      <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="dark"></div>
+      <p class="turnstile-field__msg" role="alert" hidden>{{ t("Ολοκλήρωσε πρώτα τον έλεγχο.") }}</p>
+    </div>
+    <button class="btn btn--block" type="submit">{{ t("Συνέχεια") }} {{ arrow() }}</button>
+  </form>
+</div>
+{% endif %}
+
+{# ---------- recover password: step 1 of 3 ---------- #}
+<div role="tabpanel" id="panel-recover" aria-labelledby="tab-recover"{% if start != "recover" %} hidden{% endif %}>
+  <form class="form" method="post" action="{{ url_for('recover_password') }}" data-busy>
+    <div class="field">
+      <label for="recover-email">{{ t("Email του λογαριασμού") }}</label>
+      <input class="input" id="recover-email" name="users_email_address" type="email" required
+             autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+    </div>
+    <p class="hint-text">{{ t("Αν υπάρχει λογαριασμός με αυτό το email, θα λάβεις κωδικό ανάκτησης.") }}</p>
+    <div class="turnstile-field">
+      <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="dark"></div>
+      <p class="turnstile-field__msg" role="alert" hidden>{{ t("Ολοκλήρωσε πρώτα τον έλεγχο.") }}</p>
+    </div>
+    <button class="btn btn--block" type="submit">{{ t("Στείλε μου κωδικό") }} {{ arrow() }}</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{# Turnstile: a form isn't sent before its check is done (the server would only refuse it); a short note
+   says why. The panel's height is kept up to date when the widget appears or grows. #}
+<script>
+(function () {
+  "use strict";
+  document.addEventListener("submit", function (e) {
+    var form = e.target, box = form.querySelector && form.querySelector(".turnstile-field");
+    if (!box) return;
+    var token = form.querySelector("[name='cf-turnstile-response']");
+    if (token && token.value) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var msg = box.querySelector(".turnstile-field__msg"); msg.hidden = false;
+    box.classList.remove("is-nudged"); void box.offsetWidth; box.classList.add("is-nudged");
+  }, true);
+  // once the check is done, the note goes away
+  setInterval(function () {
+    [].forEach.call(document.querySelectorAll(".turnstile-field"), function (box) {
+      var t = box.parentNode.querySelector("[name='cf-turnstile-response']");
+      if (t && t.value) box.querySelector(".turnstile-field__msg").hidden = true;
+    });
+  }, 600);
+})();
+</script>
+{% endblock %}

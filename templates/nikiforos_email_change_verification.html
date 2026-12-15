@@ -1,0 +1,19 @@
+{% extends "auth_base.html" %}
+{% from "_macros.html" import token_field, arrow %}
+{# GET/POST /confirm_email_change — the code sent to the new email address #}
+
+{% block title %}{{ t("Αλλαγή email · nikiforos.vip") }}{% endblock %}
+{% block heading %}{{ t("Επιβεβαίωση email") }}{% endblock %}
+{% block lede %}{{ t("Σου έστειλα κωδικό στο") }} <strong>{{ pending_email }}</strong>. {{ t("Γράψ' τον παρακάτω.") }}{% endblock %}
+
+{% block panel %}
+<form class="form" method="post" action="{{ url_for('confirm_email_change') }}" data-busy>
+  {{ token_field() }}
+  <button class="btn btn--block" type="submit">{{ t("Επιβεβαίωση") }} {{ arrow() }}</button>
+  <p class="form-row">
+    <a class="link" href="{{ url_for('home_index') }}">{{ t("Άκυρο") }}</a>
+  </p>
+</form>
+{% endblock %}
+
+{% block foot %}{{ t("Δεν ήρθε τίποτα; Κοίτα στα ανεπιθύμητα (spam) ή γράψε μου στο") }} <a class="mail" href="mailto:support@nikiforos.vip">support@nikiforos.vip</a>.{% endblock %}

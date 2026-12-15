@@ -1,0 +1,74 @@
+/* The song player on the home page (nikiforos_home.html + player.js): a glass pill at the bottom of
+   the screen. Colours follow the active theme through --accent. */
+.player {
+  position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 150px);
+  padding: 7px 16px 7px 7px; border-radius: 999px; color: var(--ink);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .07));
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 18px 46px rgba(0, 0, 0, .5);
+  animation: player-in .7s cubic-bezier(.2, .8, .25, 1) both;
+}
+.player[hidden] { display: none; }
+@keyframes player-in { from { opacity: 0; transform: translate(-50%, 20px); } }
+.player__btn {
+  position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; color: #0a0d0c; background: var(--accent);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), .45); transition: transform .15s, box-shadow .2s;
+}
+.player__btn:hover { transform: scale(1.06); box-shadow: 0 0 26px rgba(var(--accent-rgb), .7); }
+.player__btn:active { transform: scale(.96); }
+.player__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.player__ico { width: 20px; height: 20px; grid-area: 1 / 1; }
+.player__ico--pause, .is-playing .player__ico--play { display: none; }
+.is-playing .player__ico--pause { display: block; }
+/* how far the song is: a ring around the button */
+.player__ring { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); pointer-events: none; }
+.player__ring circle { fill: none; stroke: rgba(255, 255, 255, .14); stroke-width: 2; }
+.player__ring .player__prog { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--played, 0)); }
+.player__text { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.player__title { font-family: var(--font-display); font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player__note { display: none; font-size: 11.5px; color: var(--ink-soft); max-width: 250px; }
+.is-playing .player__note { display: block; }
+/* little level bars that dance while it plays */
+.player__bars { flex: none; display: none; align-items: flex-end; gap: 3px; height: 18px; }
+.is-playing .player__bars { display: flex; }
+.player__bars i { width: 3px; height: 100%; border-radius: 2px; background: var(--accent); transform-origin: bottom; animation: player-bar 1s ease-in-out infinite; }
+.player__bars i:nth-child(2) { animation-delay: -.35s; } .player__bars i:nth-child(3) { animation-delay: -.7s; } .player__bars i:nth-child(4) { animation-delay: -.15s; }
+@keyframes player-bar { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+@media (max-width: 599px) {
+  .player { max-width: calc(100vw - 120px); gap: 10px; padding-right: 14px; }
+  .player__note { font-size: 10.5px; max-width: 200px; }
+}
+.theme-newyear .player, .theme-newyear .player__btn { border-radius: 4px; }
+.theme-newyear .player__ring { display: none; }
+@media (prefers-reduced-motion: reduce) { .player, .player__bars i { animation: none; } }
+
+/* ---------- the small version: one round button inside the top bar capsule (nikiforos_home.html) ----------
+   Play shows a triangle; while it plays three level bars dance inside the button, and hovering it shows pause.
+   The ring around it fills as the song goes. The first time it starts, a note under it says what happens to
+   the app links (they open in a new tab so the music keeps going). */
+.player--mini { position: relative; left: auto; bottom: auto; z-index: auto; transform: none; display: flex; max-width: none; padding: 0 2px; gap: 0;
+  background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: player-pop .5s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes player-pop { from { opacity: 0; transform: scale(.6); } }
+.player--mini .player__btn { width: 34px; height: 34px; box-shadow: 0 0 14px rgba(var(--accent-rgb), .4); }
+.player--mini .player__ico { width: 15px; height: 15px; }
+.player--mini .player__ring { inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); }
+.player--mini .player__ring circle { stroke-width: 2.600; }
+.player--mini .player__bars { grid-area: 1 / 1; display: none; height: 14px; gap: 2px; align-items: flex-end; }
+.player--mini .player__bars i { width: 3px; background: currentColor; }
+.player--mini.is-playing .player__ico--pause { display: none; }
+.player--mini.is-playing .player__bars { display: flex; }
+.player--mini.is-playing .player__btn:hover .player__bars, .player--mini.is-playing .player__btn:focus-visible .player__bars { display: none; }
+.player--mini.is-playing .player__btn:hover .player__ico--pause, .player--mini.is-playing .player__btn:focus-visible .player__ico--pause { display: block; }
+/* the slow "breathing" glow while it is stopped invites a tap */
+.player--mini:not(.is-playing) .player__btn { animation: player-breathe 3.200s ease-in-out infinite; }
+@keyframes player-breathe { 50% { box-shadow: 0 0 0 5px rgba(var(--accent-rgb), .14), 0 0 22px rgba(var(--accent-rgb), .55); } }
+.player__hint { position: absolute; top: calc(100% + 12px); left: 50%; z-index: 60; width: max-content; max-width: min(260px, 70vw); transform: translate(-50%, -4px);
+  padding: 8px 12px; border-radius: 12px; font-size: 12px; line-height: 1.4; color: var(--ink); text-align: center; pointer-events: none; opacity: 0;
+  background: rgba(14, 10, 22, .9); border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 12px 30px rgba(0, 0, 0, .45); transition: opacity .3s, transform .3s; }
+.player__hint::before { content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -5px; rotate: 45deg; background: inherit; border-left: inherit; border-top: inherit; }
+.player__hint.is-on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 599px) { .player__hint { left: auto; right: -40px; transform: translateY(-4px); } .player__hint.is-on { transform: none; } .player__hint::before { left: auto; right: 52px; } }
+@media (prefers-reduced-motion: reduce) { .player--mini, .player--mini .player__btn { animation: none; } }

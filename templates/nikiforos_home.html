@@ -1,0 +1,611 @@
+{% extends "base.html" %}
+{% from "_macros.html" import password_field %}
+{% from "_weather_icon.html" import weather_icon, weather_kind %}
+{#
+  GET /home — the launcher for every app on its own subdomain.
+  To add an app, add an entry to `apps` below:
+    name  – shown on the tile
+    host  – the subdomain, shown under the name
+    url   – where the tile goes
+    desc  – tooltip / screen-reader description
+    mark  – (optional) one or two letters for the tile's badge; defaults to the first letter of name
+    icon  – (optional) a picture for the badge instead of the letters: a path under static/
+    consent – (optional) for an app that sends the visitor's data to other services: the sentence they
+            must tick in the app's window before its launch button works.
+    art   – (optional) the full, detailed logo: a path under static/, shown large in the app's window.
+    art_ratio – (optional) the logo's width/height when it isn't square, e.g. "3/2".
+  Every app opens in a window first (a tap on the tile in the middle, or the caption's «Άνοιγμα»); its launch
+  button goes to the app. While the app is «soon» that button is greyed out.
+  With 2+ apps the row becomes an endless wheel (drag, mouse wheel, arrow keys or the ‹ › buttons);
+  after the last app comes the first. With one app it is a single still tile.
+#}
+{# "soon": True = not live yet: the tile shows «Σύντομα» (Coming soon) and doesn't link anywhere #}
+{% set apps = [
+  {
+    "name": "Niki.4Ø4.OS",
+    "host": "ai.nikiforos.vip",
+    "url": "https://ai.nikiforos.vip/chatbot",
+    "desc": t("Το AI chatbot που θα σου λύσει όλες τις απορίες για την ιστοσελίδα και τον developer της."),
+    "mark": "AI",
+    "icon": "nikiforos/img/apps/niki404os-icon.webp",
+    "art": "nikiforos/img/apps/niki404os-logo.webp",
+  },
+  {
+    "name": "Shorties",
+    "host": "url.nikiforos.vip",
+    "url": "https://url.nikiforos.vip/url_shortener",
+    "desc": t("Κόντυνε μακριούς συνδέσμους, κλείδωσέ τους με κωδικό αν θες, και κράτα τους όλους σε ένα σημείο."),
+    "mark": "URL",
+    "icon": "nikiforos/img/apps/url-shortener-icon.webp",
+    "art": "nikiforos/img/apps/shorties-logo.webp",
+  },
+  {
+    "name": "Whisper Messenger",
+    "soon": True,
+    "host": "chat.nikiforos.vip",
+    "url": "https://chat.nikiforos.vip",
+    "desc": t("Ιδιωτικά μηνύματα με τους δικούς σου ανθρώπους."),
+    "mark": "W",
+    "icon": "nikiforos/img/apps/whisper-messenger-icon.webp",
+    "art": "nikiforos/img/apps/whisper-messenger-logo.webp",
+  },
+  {
+    "name": "Nefos Cloud",
+    "soon": True,
+    "host": "cloud.nikiforos.vip",
+    "url": "https://cloud.nikiforos.vip",
+    "desc": t("Ανέβασε τα αρχεία σου στο cloud τώρα για πρόσβαση από οποιαδήποτε συσκευή."),
+    "mark": "N",
+    "icon": "nikiforos/img/apps/nefos-cloud-icon.webp",
+    "art": "nikiforos/img/apps/nefos-cloud-logo.webp",
+  },
+  {
+    "name": "BreachScaner",
+    "host": "breach.nikiforos.vip",
+    "url": "https://breach.nikiforos.vip/scan",
+    "desc": t("Δες αν το email σου έχει διαρρεύσει, ποιες θύρες του δικτύου σου είναι ανοιχτές και ποιες συσκευές είναι εκτεθειμένες."),
+    "mark": "BS",
+    "icon": "nikiforos/img/apps/breachscaner-icon.webp",
+    "art": "nikiforos/img/apps/breachscaner-logo.webp",
+    "consent": t("Συμφωνώ να σταλούν η διεύθυνση IP μου και το email μου σε υπηρεσίες τρίτων (Shodan InternetDB, proxycheck.io, XposedOrNot) για να γίνει ο έλεγχος."),
+  },
+  {
+    "name": "Download Apps",
+    "host": "downloads.nikiforos.vip",
+    "url": "https://downloads.nikiforos.vip/download_my_apps",
+    "desc": t("Κατέβασε τις εφαρμογές που έφτιαξα για MacOS, Windows, Linux, Android και iOS."),
+    "mark": "DL",
+    "icon": "nikiforos/img/apps/download-apps-icon.webp",
+    "art": "nikiforos/img/apps/download-apps-logo.webp",
+    "art_ratio": "3/2",
+  },
+] %}
+
+{% block title %}{{ t("Αρχική · nikiforos.vip") }}{% endblock %}
+{% block body_class %}app-auth page-home{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='nikiforos/home.css', v='1130') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='nikiforos/player.css', v='1130') }}">
+{% endblock %}
+{% set vice = theme is defined and theme == "vice" %}
+
+{# Vice City: the photo across the page. The logo look: the logo, bottom left, glowing. #}
+{% block backdrop %}
+{% if vice %}
+<div class="scene" aria-hidden="true">
+  <img class="scene__photo" src="{{ url_for('static', filename='nikiforos/img/nikiforos.jpg') }}" alt="">
+</div>
+{% else %}
+<div class="ops-bg" aria-hidden="true">
+  <figure class="ops-art">
+    <img src="{{ url_for('static', filename='nikiforos/img/ops-logo.webp') }}" alt="" width="576" height="576">
+    <span class="ops-screen"></span>
+  </figure>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{# soft lights behind the glass; they lean towards the pointer (home.js) #}
+<div class="home-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="home">
+  <header class="topbar">
+    {% if vice %}
+    <a class="brand" href="{{ url_for('home_index') }}">nikiforos.vip</a>
+    {% else %}
+      {# type in it, erase it: after 5 s of quiet it types nikiforos.vip back (ops.js) #}
+      <div class="term" data-term="nikiforos.vip">
+        <span class="brand__prompt" aria-hidden="true">&gt;</span>
+        <span class="term__field">
+          <span class="term__mirror" aria-hidden="true">nikiforos.vip</span>
+          <input class="term__input" type="text" size="1" value="nikiforos.vip" aria-label="nikiforos.vip" maxlength="80"
+                 spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+        </span>
+        <span class="term__cursor" aria-hidden="true"></span>
+      </div>
+    {% endif %}
+    <div class="topbar__actions">
+            {# ---------- the song: a small round button in the top bar ----------
+         Put the song file at static/nikiforos/audio/song.mp3 (or change the path / name here).
+         A file called music.mp3 in that folder, in static/ or in static/nikiforos/ is found too.
+         The pill only shows up once the browser has found the file, so nothing appears if it is missing.
+         While it plays, the apps and links on this page open in a NEW TAB: this tab stays open behind
+         them and is the player, so the music keeps going while you use the apps (player.js). #}
+      {% set song = {"file": "nikiforos/audio/music.mp3", "title": t("Μουσική")} %}
+      <div class="player player--mini" id="player" hidden
+           data-play="{{ t("Αναπαραγωγή") }}" data-pause="{{ t("Παύση") }}">
+        {# the browser tries these in order and plays the first one that exists; no script is involved in the search #}
+        <audio id="player-audio" preload="metadata" loop>
+          <source src="{{ url_for('static', filename=song.file) }}" type="audio/mpeg">
+          <source src="{{ url_for('static', filename='nikiforos/audio/song.mp3') }}" type="audio/mpeg">
+          <source src="/music_nikiforos.vip.mp3" type="audio/mpeg">{# the copy in nginx's own folder (/var/www/html) #}
+          <source src="/shared/music_nikiforos.vip.mp3" type="audio/mpeg">
+          <source src="{{ url_for('static', filename='music.mp3') }}" type="audio/mpeg">
+          <source src="{{ url_for('static', filename='nikiforos/music.mp3') }}" type="audio/mpeg">
+        </audio>
+        <button class="player__btn" type="button" id="player-toggle" aria-label="{{ t("Αναπαραγωγή") }}" aria-pressed="false" title="{{ song.title }}">
+          <svg class="player__ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><circle class="player__prog" cx="22" cy="22" r="20" pathLength="100"/></svg>
+          <svg class="player__ico player__ico--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.500 4.64A1 1 0 0 0 8 5.5z"/></svg>
+          <span class="player__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <svg class="player__ico player__ico--pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.500" y="5" width="4" height="14" rx="1.2"/><rect x="13.500" y="5" width="4" height="14" rx="1.2"/></svg>
+        </button>
+        <div class="player__text sr-only">
+          <span class="player__title">{{ song.title }}</span>
+          <span class="player__note">{{ t("Οι εφαρμογές ανοίγουν σε νέα καρτέλα για να συνεχίσει η μουσική") }}</span>
+        </div>
+      </div>
+      {# the admin dashboard: only for admins. The icon is a high-cut helmet with headset, side rail and a
+         night-vision tube that flips down when you click (drawn here, styled and animated in home.css / home.js). log_in() sets session["is_admin"] = True for them
+         (or pass is_admin=True from home_index). The button is just a shortcut: the admin app
+         still checks with auth on every request. #}
+      {% if session.get("is_admin") or (is_admin is defined and is_admin) %}
+      <a class="btn btn--ghost btn--sm admin-link" href="{{ admin_url if admin_url is defined and admin_url else 'https://admin.nikiforos.vip/admin_dashboard' }}" aria-label="Admin">
+        <svg class="helm" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g class="helm__head">
+            <path class="helm__strap" d="M32.200 22.900c.4 4.400 1 9.600-.6 12.500-1.200 2-3.400 2-4.800.8l-3.200-5"/>
+            <path class="helm__shell" d="M9 31.500C7.200 24 8 15.500 13.500 11c3.500-2.800 8-3.600 12-3.400 7.500.4 14.100 5 15.100 12.800v2.200h-8c-1.200 0-1.800-.8-2.400-2-1.400-3-3.700-4-6.600-4-3 0-5 1.600-5.400 4.400l-.6 8.600c-.1 1.800-1 2.800-2.600 2.800h-4c-1.200 0-1.800-.4-2-.9z"/>
+            <path class="helm__shine" d="M12.600 19.500c1-4.900 5-8.300 10.400-8.900"/>
+            <path class="helm__rail" d="M17.300 17.600l2.700-3.600h9l3.400 4.200"/>
+            <rect class="helm__cup" x="20.600" y="19.600" width="7.600" height="11.400" rx="3.600"/>
+            <path class="helm__mic" d="M28 28.400c2.300 3 4.800 3.900 7.400 3.300"/>
+            <circle class="helm__bolt" cx="36.300" cy="31.400" r="1.300"/>
+            <rect class="helm__shroud" x="35.300" y="11.800" width="4.600" height="4.400" rx="1.100" transform="rotate(38 37.600 14)"/>
+            <g class="helm__nvg">
+              <path d="M39.800 15.800l2.400 5.400"/>
+              <rect class="helm__lens" x="40.200" y="21.200" width="6.800" height="4.800" rx="1.700"/>
+            </g>
+          </g>
+        </svg>
+        <span class="topbar__label">Admin</span>
+      </a>
+      {% endif %}
+      {# the landing page: shown once the landing_page route exists #}
+      {% if has_endpoint("landing_page") %}
+      <a class="btn btn--ghost btn--sm dev-link" href="{{ url_for('landing_page') }}" aria-label="{{ t("Ο developer") }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-5-6-5"/><path d="M12 19h8"/></svg>
+        <span class="topbar__label">{{ t("Ο developer") }}</span>
+      </a>
+      {% endif %}
+      <button class="btn btn--ghost btn--sm" type="button" data-modal-open="account-modal" aria-haspopup="dialog" aria-label="{{ t("Λογαριασμός") }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span class="topbar__label">{{ t("Λογαριασμός") }}</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="home__main">
+    <p class="land__role home__hello">{{ t("Καλώς ήρθες") }}{% if account_username %}, <span>{{ account_username }}</span>{% endif %}</p>
+    <h1 class="title" id="apps-title">{{ t("Εφαρμογές") }}</h1>
+
+    <nav class="shelf" aria-labelledby="apps-title">
+      <button class="icon-btn shelf__nav shelf__nav--prev" type="button" data-wheel-prev aria-label="{{ t("Προηγούμενη εφαρμογή") }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <ul class="shelf__track" data-shelf>
+        {% for app in apps %}
+        <li class="shelf__item" data-app-name="{{ app.name }}" data-app-host="{{ app.host }}" data-app-desc="{{ app.desc }}"{% if not app.soon %} data-app-url="{{ app.url }}"{% endif %}{% if app.art %} data-app-art="{{ url_for('static', filename=app.art) }}"{% if app.art_ratio %} data-app-art-ratio="{{ app.art_ratio }}"{% endif %}{% endif %}{% if app.consent %} data-app-consent="{{ app.consent }}"{% endif %}>
+          {% if app.soon %}
+          <a class="tile glass tile--soon" aria-disabled="true" tabindex="0" aria-describedby="app-desc-{{ loop.index }}">
+          {% else %}
+          <a class="tile glass" href="{{ app.url }}" aria-describedby="app-desc-{{ loop.index }}">
+          {% endif %}
+            {% if app.icon %}
+            <span class="tile__mark tile__mark--photo" aria-hidden="true"><img src="{{ url_for('static', filename=app.icon) }}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>
+            {% else %}
+            <span class="tile__mark" aria-hidden="true">{{ app.mark or app.name[:1] }}</span>
+            {% endif %}
+            <span class="tile__name">{{ app.name }}</span>
+            <span class="tile__host">{{ app.host }}</span>
+            <span class="sr-only" id="app-desc-{{ loop.index }}">{{ app.desc }}</span>
+            {% if app.soon %}
+            <span class="tile__soon">{{ t("Σύντομα") }}</span>
+            {% else %}
+            <svg class="tile__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            {% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <button class="icon-btn shelf__nav shelf__nav--next" type="button" data-wheel-next aria-label="{{ t("Επόμενη εφαρμογή") }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </nav>
+
+    {# what the app in the middle of the wheel is, and a button to open it (home.js keeps it in step with the wheel) #}
+    {% set first = apps[0] %}
+    <div class="appinfo" id="app-info" aria-live="polite">
+      <div class="appinfo__text">
+        <p class="appinfo__name"><b data-info-name>{{ first.name }}</b><span data-info-host>{{ first.host }}</span></p>
+        <p class="appinfo__desc" data-info-desc>{{ first.desc }}</p>
+      </div>
+      <a class="btn btn--sm appinfo__go" data-info-go {% if first.soon %}hidden{% else %}href="{{ first.url }}"{% endif %}>{{ t("Άνοιγμα") }}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+      <span class="tile__soon appinfo__soon" data-info-soon {% if not first.soon %}hidden{% endif %}>{{ t("Σύντομα") }}</span>
+    </div>
+
+    {# ---------- for you: your network first, then the weather and a useless fact ----------
+       Filled by home_index() from unimportant_feature.call_apis(): weather_message, weather_data, fun_fact,
+       vpn and security_summary. Anything missing or None (an API failed) simply doesn't show.
+       weather_data and fun_fact arrive as "Label: value" lines; they are taken apart here to lay them out.
+       If their wording ever changes, the card falls back to showing the text as it came. #}
+    {% set has_weather = weather_message is defined and weather_message %}
+    {% set has_fact = fun_fact is defined and fun_fact %}
+    {% set has_security = security_summary is defined and security_summary %}
+    {% set has_breaches = breach_reports is defined and breach_reports %}
+    {% set on_vpn = vpn is defined and vpn is sameas true %}
+    {% if has_security or has_breaches or has_weather or has_fact %}
+    <section class="homefeed" id="homefeed" aria-label="{{ t("Για σένα") }}">
+
+      {# ---- 1. your network: security_summary, always first, whatever vpn says ----
+         The colour follows vpn: green = True, red = False, yellow = "Unknown". The known "Label: value" lines
+         of the summary become rows; every other line stays a sentence. #}
+      {% if has_security %}
+      {% set state = "safe" if on_vpn else ("exposed" if vpn is defined and vpn is sameas false else "unknown") %}
+      {% set LABELS = {"Open ports": t("Ανοιχτές θύρες"), "Operating systems": t("Λογισμικό"), "hostnames linked with your network": t("Hostnames"), "Possible vulnerabilities based on open port operating system": t("Γνωστά κενά ασφαλείας")} %}
+      <article class="feed-card feed-sec feed-sec--{{ state }}">
+        <div class="feed-sec__head">
+          <span class="feed-sec__shield" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.500 6v5.500c0 4.600 3.200 8.400 7.500 9.500 4.300-1.100 7.500-4.900 7.500-9.500V6z"/>{% if state == "safe" %}<path d="m8.500 12 2.500 2.500 4.500-5"/>{% elif state == "exposed" %}<path d="M12 8v5"/><path d="M12 16.500v.01"/>{% else %}<path d="M10 9.500a2 2 0 1 1 2.800 1.800c-.5.300-.8.700-.8 1.200v.5"/><path d="M12 16v.01"/>{% endif %}</svg>
+          </span>
+          <div>
+            <p class="feed-label">{{ t("Το δίκτυό σου") }}</p>
+            <p class="feed-sec__title">{% if state == "safe" %}{{ t("Χρησιμοποιείς VPN") }}{% elif state == "exposed" %}{{ t("Δεν φαίνεται να χρησιμοποιείς VPN") }}{% else %}{{ t("Δεν ξέρω αν χρησιμοποιείς VPN") }}{% endif %}</p>
+          </div>
+        </div>
+        <div class="feed-sec__body">
+          {% for line in security_summary.strip().split("
+") %}{% set line = line.strip() %}
+            {% if line %}
+              {% set kv = line.split(": ", 1) %}
+              {% if kv|length == 2 and kv[0] in LABELS %}
+              <div class="feed-sec__row"><span>{{ LABELS[kv[0]] }}</span><b>{{ t(kv[1]) }}</b></div>
+              {% else %}
+              <p class="feed-sec__line">{{ t(line) }}</p>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </article>
+      {% endif %}
+
+      {# ---- 2. your email in data breaches: breach_reports (XposedOrNot) ----
+         A list of strings. One sentence with no "Breach ID:" in it = nothing found. Otherwise each string is one
+         breach as "Label: value" lines; they are taken apart here. The first four show, the rest fold away. #}
+      {% if has_breaches %}
+      {% set reports = breach_reports if breach_reports is not string else [breach_reports] %}
+      {% set found = namespace(items=[], plain=0, easy=0) %}
+      {% for r in reports %}{% if "Breach ID:" in r %}
+        {% set b = namespace(f={}, last="") %}
+        {% for line in r.strip().split("\n") %}
+          {% set kv = line.split(": ", 1) %}
+          {% if kv|length == 2 and kv[0] in ("Breach ID", "Breach Date", "Domain", "Exposed Data", "Exposed Records", "Exposure Description", "Industry", "Logo", "Password Risk", "Searchable", "Sensitive", "Verified") %}
+            {% set b.f = dict(b.f, **{kv[0]: kv[1].strip()}) %}{% set b.last = kv[0] %}
+          {% elif b.last %}{% set b.f = dict(b.f, **{b.last: (b.f[b.last] ~ " " ~ line.strip())}) %}{% endif %}
+        {% endfor %}
+        {% set risk = (b.f.get("Password Risk") or "")|lower %}
+        {% if risk == "plaintext" or risk == "plaintextpassword" %}{% set found.plain = found.plain + 1 %}{% elif risk == "easytocrack" %}{% set found.easy = found.easy + 1 %}{% endif %}
+        {% set found.items = found.items + [b.f] %}
+      {% endif %}{% endfor %}
+      {% set n = found.items|length %}
+      <article class="feed-card feed-breach{% if n %} feed-breach--hit{% else %} feed-breach--clean{% endif %}">
+        <div class="feed-sec__head">
+          <span class="feed-sec__shield" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m3.500 7 8.500 6 8.500-6"/>{% if n %}<circle cx="19" cy="6" r="3.200" fill="currentColor" stroke="none"/>{% endif %}</svg>
+          </span>
+          <div>
+            <p class="feed-label">{{ t("Το email σου") }}</p>
+            <p class="feed-sec__title">{% if not n %}{{ t("Δεν βρέθηκε σε καμία διαρροή") }}{% elif n == 1 %}{{ t("Βρέθηκε σε 1 διαρροή δεδομένων") }}{% else %}{{ t("Βρέθηκε σε %d διαρροές δεδομένων")|format(n) }}{% endif %}</p>
+          </div>
+          {% if n %}<span class="feed-breach__count" aria-hidden="true">{{ n }}</span>{% endif %}
+        </div>
+        {% if not n %}
+          {% for r in reports %}<p class="feed-sec__line">{{ t(r) }}</p>{% endfor %}
+        {% else %}
+          {% if found.plain or found.easy %}
+          <p class="feed-breach__tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            {{ t("Σε κάποιες από αυτές οι κωδικοί σπάνε εύκολα. Άλλαξε τον κωδικό σου όπου τον ξαναχρησιμοποιείς.") }}</p>
+          {% endif %}
+          <ul class="feed-breach__list">
+          {% for b in found.items %}
+            {% if loop.index == 5 %}</ul><details class="feed-breach__more"><summary>{{ t("Δες και τις υπόλοιπες %d")|format(n - 4) }}</summary><ul class="feed-breach__list">{% endif %}
+            {% set risk = (b.get("Password Risk") or "")|lower %}
+            {% set rec = (b.get("Exposed Records") or "0")|replace(",", "")|int(0) %}
+            {% set name = b.get("Domain") or b.get("Breach ID") or "?" %}
+            <li><details class="feed-breach__item">
+              <summary>
+                <span class="feed-breach__logo" data-letter="{{ (b.get('Breach ID') or name)[:1]|upper }}">{% if (b.get("Logo") or "").startswith("https://") %}<img src="{{ b.get('Logo') }}" alt="" width="34" height="34" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}</span>
+                <span class="feed-breach__name"><b>{{ b.get("Breach ID") or name }}</b><span>{{ name if b.get("Domain") else "" }}{% if b.get("Breach Date") %}{% if b.get("Domain") %} · {% endif %}{{ b.get("Breach Date")[:4] }}{% endif %}</span></span>
+                {% if rec %}<span class="feed-breach__rec" title="{{ t('Εγγραφές που διέρρευσαν') }}">{% if rec >= 1000000000 %}{{ "%.1f"|format(rec / 1000000000) }}B{% elif rec >= 1000000 %}{{ "%.1f"|format(rec / 1000000) }}M{% elif rec >= 1000 %}{{ (rec / 1000)|round|int }}K{% else %}{{ rec }}{% endif %}</span>{% endif %}
+                <span class="feed-breach__risk feed-breach__risk--{{ 'bad' if risk in ('plaintext', 'plaintextpassword') else 'mid' if risk == 'easytocrack' else 'ok' if risk == 'hardtocrack' else 'unk' }}" title="{{ t('Κωδικοί') }}: {{ t({'plaintext': 'σε απλό κείμενο', 'plaintextpassword': 'σε απλό κείμενο', 'easytocrack': 'σπάνε εύκολα', 'hardtocrack': 'σπάνε δύσκολα'}.get(risk, 'άγνωστο')) }}"></span>
+              </summary>
+              <div class="feed-breach__body">
+                {% if b.get("Exposure Description") %}<p class="feed-sec__line">{{ b.get("Exposure Description")|striptags }}</p>{% endif %}
+                {% if b.get("Exposed Data") %}
+                <p class="feed-breach__what">{{ t("Τι διέρρευσε") }}</p>
+                <ul class="feed-chips">{% for d in b.get("Exposed Data").replace(",", ";").split(";") if d.strip() %}<li>{{ t(d.strip()) }}</li>{% endfor %}</ul>
+                {% endif %}
+                <dl class="feed-breach__meta">
+                  {% if b.get("Breach Date") %}<div><dt>{{ t("Ημερομηνία") }}</dt><dd>{{ b.get("Breach Date")[:10] }}</dd></div>{% endif %}
+                  {% if rec %}<div><dt>{{ t("Εγγραφές") }}</dt><dd>{{ "{:,}".format(rec) }}</dd></div>{% endif %}
+                  <div><dt>{{ t("Κωδικοί") }}</dt><dd>{{ t({'plaintext': 'σε απλό κείμενο', 'plaintextpassword': 'σε απλό κείμενο', 'easytocrack': 'σπάνε εύκολα', 'hardtocrack': 'σπάνε δύσκολα'}.get(risk, 'άγνωστο')) }}</dd></div>
+                  {% if b.get("Industry") %}<div><dt>{{ t("Κλάδος") }}</dt><dd>{{ t(b.get("Industry")) }}</dd></div>{% endif %}
+                  {% if b.get("Verified") %}<div><dt>{{ t("Επιβεβαιωμένη") }}</dt><dd>{{ t("Ναι") if b.get("Verified")|lower in ("yes", "true") else t("Όχι") }}</dd></div>{% endif %}
+                  {% if b.get("Sensitive") %}<div><dt>{{ t("Ευαίσθητη") }}</dt><dd>{{ t("Ναι") if b.get("Sensitive")|lower in ("yes", "true") else t("Όχι") }}</dd></div>{% endif %}
+                </dl>
+              </div>
+            </details></li>
+            {% if loop.last and loop.index > 4 %}</ul></details><ul hidden>{% endif %}
+          {% endfor %}
+          </ul>
+          <p class="feed-breach__src">{{ t("Πηγή") }}: <a href="https://xposedornot.com" target="_blank" rel="noopener noreferrer">XposedOrNot</a></p>
+        {% endif %}
+      </article>
+      {% endif %}
+
+      {% if has_weather %}
+      {% set w = namespace(tz="", time="", cond="", temp="", feels="", hum="", rain="", moon="", parsed=false) %}
+      {% for line in (weather_data or "").strip().split("\n") %}
+        {% set line = line.strip() %}
+        {% if line.startswith("Timezone: ") and " - Current Time: " in line %}
+          {% set parts = line[10:].split(" - Current Time: ") %}{% set w.tz = parts[0] %}{% set w.time = parts[1] %}
+        {% elif ": " in line %}
+          {% set kv = line.split(": ", 1) %}
+          {% if kv[0] == "Weather" %}{% set w.cond = kv[1].replace("🥸", "").strip() %}
+          {% elif kv[0] == "Temperature" %}{% set w.temp = kv[1] %}{% set w.parsed = true %}
+          {% elif kv[0] == "Feels like" %}{% set w.feels = kv[1] %}
+          {% elif kv[0] == "Relative humidity" %}{% set w.hum = kv[1] %}
+          {% elif kv[0] == "Precipitation" %}{% set w.rain = kv[1] %}
+          {% elif kv[0] == "Moon phase" %}{% set w.moon = kv[1] %}{% endif %}
+        {% endif %}
+      {% endfor %}
+      {# the picture follows the words of the condition; the moon replaces the sun from 19:00 to 06:00 (_weather_icon.html) #}
+      {% set hour = (w.time.split(":")[0]|int(12)) if w.time else 12 %}
+      {% set night = hour >= 19 or hour < 6 %}
+      <article class="feed-card feed-weather feed-weather--{{ weather_kind(w.cond)|trim }}{% if night %} is-night{% endif %}">
+        <div class="feed-weather__top">
+          <span class="feed-weather__icon">{{ weather_icon(w.cond, night) }}</span>
+          {% if w.parsed %}
+          <p class="feed-weather__temp">{{ w.temp|replace("°C", "")|replace("°F", "")|float|round|int }}<span>°</span></p>
+          <p class="feed-weather__cond">{{ t(w.cond) }}{% if w.feels %}<span>{{ t("Αίσθηση") }} {{ w.feels|replace("°C", "°")|replace("°F", "°") }}</span>{% endif %}</p>
+          {% endif %}
+          {% if w.time %}<p class="feed-weather__clock"><b>{{ w.time }}</b><span>{{ w.tz.split("/")[-1]|replace("_", " ") }}</span></p>{% endif %}
+        </div>
+        <p class="feed-weather__msg">{{ t(weather_message) }}</p>
+        {% if w.parsed %}
+        <ul class="feed-chips">
+          {% if w.hum %}<li><span>{{ t("Υγρασία") }}</span>{{ w.hum }}</li>{% endif %}
+          {% if w.rain %}<li><span>{{ t("Βροχή") }}</span>{{ w.rain }}</li>{% endif %}
+          {% if w.moon %}<li><span>{{ t("Σελήνη") }}</span>{{ t(w.moon) }}</li>{% endif %}
+        </ul>
+        {% elif weather_data %}
+        <p class="feed-raw">{{ weather_data }}</p>
+        {% endif %}
+        {# why this is (or isn't) the visitor's own weather: the forecast follows the IP address #}
+        <p class="feed-weather__vpn{% if on_vpn %} is-vpn{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.500 6v5.500c0 4.600 3.200 8.400 7.500 9.500 4.300-1.100 7.500-4.900 7.500-9.500V6z"/></svg>
+          <span>{% if on_vpn %}{{ t("Αφού χρησιμοποιείς VPN, ο καιρός είναι της τοποθεσίας του VPN server σου.") }}{% else %}{{ t("Αυτός είναι ο καιρός της πραγματικής σου τοποθεσίας. Αν τα δεδομένα είναι αρκετά ακριβή, μάλλον πρέπει να χρησιμοποιήσεις VPN.") }}{% endif %}</span>
+        </p>
+      </article>
+      {% endif %}
+
+      {% if has_fact %}
+      {% set f = namespace(text="", source="", url="") %}
+      {% for line in fun_fact.strip().split("\n") %}
+        {% if line.startswith("Source_url: ") %}{% set f.url = line[12:].strip() %}
+        {% elif line.startswith("Source: ") %}{% set f.source = line[8:].strip() %}
+        {% elif not f.text %}{% set f.text = line.strip() %}{% endif %}
+      {% endfor %}
+      <article class="feed-card feed-fact">
+        <p class="feed-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.500 10.900c.6.400 1 1.100 1 1.800V16h5v-.3c0-.7.400-1.400 1-1.800A6 6 0 0 0 12 3z"/></svg>{{ t("Άχρηστη γνώση") }}</p>
+        <p class="feed-fact__text">{{ f.text or fun_fact }}</p>
+        {% if f.source %}
+          {% if f.url.startswith("http://") or f.url.startswith("https://") %}
+          <a class="feed-fact__src" href="{{ f.url }}" target="_blank" rel="noopener noreferrer">{{ f.source }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+          {% else %}<span class="feed-fact__src">{{ f.source }}</span>{% endif %}
+        {% endif %}
+      </article>
+      {% endif %}
+
+    </section>
+    {% endif %}
+  </main>
+</div>
+{# a pill at the bottom that points down to the cards while they are still out of sight (home.js) #}
+{% if has_security or has_breaches or has_weather or has_fact %}
+<a class="feed-cue" href="#homefeed" data-feed-cue hidden>
+  <span>{{ t("Δίκτυο, καιρός και άλλα") }}</span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+</a>
+{% endif %}
+
+
+{# ---------- the big logo of an app (apps with "art"): filled and opened by home.js ---------- #}
+<dialog class="modal glass applogo" id="app-logo-modal" aria-labelledby="applogo-title">
+  <span class="modal__grab" aria-hidden="true"></span>
+  <div class="modal__head">
+    <h2 class="title" id="applogo-title" data-applogo-name></h2>
+    <button class="icon-btn" type="button" data-modal-close aria-label="{{ t("Κλείσιμο") }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <figure class="applogo__art"><img data-applogo-img alt="" width="1024" height="1024" decoding="async"></figure>
+  <p class="applogo__meta"><span class="tile__soon" data-applogo-soon>{{ t("Σύντομα") }}</span><span class="applogo__host" data-applogo-host></span></p>
+  <p class="lede applogo__desc" data-applogo-desc></p>
+  {# shown only for apps with a "consent" sentence: the launch button stays locked until it is ticked #}
+  <label class="feed-consent__check applogo__consent" data-applogo-consent hidden>
+    <input type="checkbox" id="applogo-consent">
+    <span class="feed-consent__box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></span>
+    <span data-applogo-consent-text></span>
+  </label>
+  <div class="modal__actions applogo__actions">
+    <button class="btn btn--ghost btn--sm" type="button" data-modal-close>{{ t("Κλείσιμο") }}</button>
+    <a class="btn btn--sm applogo__go" data-applogo-go>{{ t("Άνοιγμα") }}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+    </a>
+    <span class="btn btn--sm applogo__go is-soon" data-applogo-wait aria-disabled="true">{{ t("Σύντομα διαθέσιμο") }}</span>
+  </div>
+</dialog>
+
+{# ---------- account modal ----------
+   One modal, up to five sub-pages that slide in from the right (back arrow / Esc returns to the list).
+   On phones it is a bottom sheet you can swipe down.
+   account_username / account_email come from home_index(); the card at the top hides if neither is passed. #}
+<dialog class="modal glass" id="account-modal" aria-labelledby="account-title" data-views>
+  <span class="modal__grab" aria-hidden="true"></span>
+  <div class="modal__head">
+    <button class="icon-btn modal__back" type="button" data-view-back aria-label="{{ t("Πίσω") }}" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+    </button>
+    <h2 class="title" id="account-title" data-view-title>{{ t("Λογαριασμός") }}</h2>
+    <button class="icon-btn" type="button" data-modal-close aria-label="{{ t("Κλείσιμο") }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="views">
+    <div class="views__track">
+
+      {# ---- 1. the list ---- #}
+      <section class="view" data-view="main" data-title="{{ t("Λογαριασμός") }}">
+        {% if account_username or account_email %}
+        <div class="who">
+          <span class="who__badge" aria-hidden="true">{{ (account_username or account_email)[:1]|upper }}</span>
+          <span class="who__text">
+            {% if account_username %}<span class="who__name">{{ account_username }}</span>{% endif %}
+            {% if account_email %}<span class="who__mail">{{ account_email }}</span>{% endif %}
+          </span>
+        </div>
+        {% endif %}
+
+        <div class="action-list" data-fade-list>
+          {% if has_endpoint("change_username") %}
+          <button class="action" type="button" data-view-go="username">
+            <span class="action__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            <span class="action__text"><span class="action__label">{{ t("Αλλαγή username") }}</span><span class="action__hint">{{ t("Διάλεξε νέο όνομα χρήστη.") }}</span></span>
+            <svg class="action__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+          {% endif %}
+          {% if has_endpoint("change_email") %}
+          <button class="action" type="button" data-view-go="email">
+            <span class="action__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+            <span class="action__text"><span class="action__label">{{ t("Αλλαγή email") }}</span><span class="action__hint">{{ t("Θα σου στείλω κωδικό στο νέο email.") }}</span></span>
+            <svg class="action__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+          {% endif %}
+          <button class="action" type="button" data-view-go="password">
+            <span class="action__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+            <span class="action__text"><span class="action__label">{{ t("Αλλαγή κωδικού") }}</span><span class="action__hint">{{ t("Όρισε νέο κωδικό πρόσβασης.") }}</span></span>
+            <svg class="action__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+          <form method="post" action="{{ url_for('log_out') }}">
+            <button class="action" type="submit">
+              <span class="action__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></span>
+              <span class="action__text"><span class="action__label">{{ t("Αποσύνδεση") }}</span><span class="action__hint">{{ t("Έξοδος από όλες τις εφαρμογές.") }}</span></span>
+              <svg class="action__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </form>
+          <button class="action action--danger" type="button" data-view-go="delete">
+            <span class="action__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg></span>
+            <span class="action__text"><span class="action__label">{{ t("Διαγραφή λογαριασμού") }}</span><span class="action__hint">{{ t("Οριστικά. Δεν αναιρείται.") }}</span></span>
+            <svg class="action__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </section>
+
+      {# ---- username: posts new_username to /change_username (only when that route exists) ---- #}
+      {% if has_endpoint("change_username") %}
+      <section class="view" data-view="username" data-title="{{ t("Αλλαγή username") }}">
+        <form class="form" method="post" action="{{ url_for('change_username') }}" data-busy data-inline>
+          <div class="field">
+            <label for="new-username">{{ t("Νέο username") }}</label>
+            <input class="input" id="new-username" name="new_username" type="text" required data-autofocus
+                   autocomplete="username" autocapitalize="off" spellcheck="false"{% if account_username %} placeholder="{{ account_username }}"{% endif %}>
+          </div>
+          {# what went wrong shows here, inside the modal (home.js sends the form in the background) #}
+          <p class="form-error" data-form-error role="alert" hidden></p>
+          <div class="modal__actions">
+            <button class="btn btn--ghost btn--sm" type="button" data-view-back>{{ t("Άκυρο") }}</button>
+            <button class="btn btn--sm" type="submit">{{ t("Αλλαγή") }}</button>
+          </div>
+        </form>
+      </section>
+      {% endif %}
+
+      {# ---- email: posts new_email to /change_email, which mails a code to the new address ---- #}
+      {% if has_endpoint("change_email") %}
+      <section class="view" data-view="email" data-title="{{ t("Αλλαγή email") }}">
+        <form class="form" method="post" action="{{ url_for('change_email') }}" data-busy>
+          <div class="field">
+            <label for="new-email">{{ t("Νέο email") }}</label>
+            <input class="input" id="new-email" name="new_email" type="email" required data-autofocus
+                   autocomplete="email" autocapitalize="off" spellcheck="false"{% if account_email %} placeholder="{{ account_email }}"{% endif %}>
+          </div>
+          <div class="modal__actions">
+            <button class="btn btn--ghost btn--sm" type="button" data-view-back>{{ t("Άκυρο") }}</button>
+            <button class="btn btn--sm" type="submit">{{ t("Στείλε κωδικό") }}</button>
+          </div>
+        </form>
+      </section>
+      {% endif %}
+
+      {# ---- 2. password: posts to /change_password (signed-in users skip the email code).
+           home.js sends it in the background and keeps you here: two passwords that differ are caught before
+           anything is sent, and a password the server refuses is explained right under the fields, instead of
+           landing on the separate change-password page. Without JavaScript the form posts as it always did. ---- #}
+      <section class="view" data-view="password" data-title="{{ t("Αλλαγή κωδικού") }}">
+        <form class="form" method="post" action="{{ url_for('change_password') }}" data-busy data-inline
+              data-msg-mismatch="{{ t("Οι κωδικοί δεν ταιριάζουν") }}">
+          {% if account_email %}<input type="email" name="_email" value="{{ account_email }}" autocomplete="username" hidden>{% endif %}
+          {{ password_field("new-password", "password", "Νέος κωδικός", "new-password") }}
+          {{ password_field("new-password-check", "password_check", "Ξανά ο νέος κωδικός", "new-password") }}
+          <p class="form-match" data-form-match aria-live="polite" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>{{ t("Οι κωδικοί ταιριάζουν") }}</p>
+          {# what went wrong shows here, inside the modal (home.js sends the form in the background) #}
+          <p class="form-error" data-form-error role="alert" hidden></p>
+          <div class="modal__actions">
+            <button class="btn btn--ghost btn--sm" type="button" data-view-back>{{ t("Άκυρο") }}</button>
+            <button class="btn btn--sm" type="submit">{{ t("Αλλαγή") }}</button>
+          </div>
+        </form>
+      </section>
+
+      {# ---- 3. delete ---- #}
+      <section class="view" data-view="delete" data-title="{{ t("Διαγραφή λογαριασμού;") }}">
+        <p class="lede">{{ t("Ο λογαριασμός σου και ό,τι έχεις αποθηκεύσει θα διαγραφούν οριστικά. Αυτό δεν αναιρείται.") }}</p>
+        <form class="modal__actions" method="post" action="{{ url_for('delete_account') }}" style="margin-top: 20px">
+          <button class="btn btn--ghost btn--sm" type="button" data-view-back data-autofocus>{{ t("Άκυρο") }}</button>
+          <button class="btn btn--danger btn--sm" type="submit">{{ t("Ναι, διάγραψέ τον") }}</button>
+        </form>
+      </section>
+
+    </div>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+{# the logo look only: the typing terminal, key clicks and the revolver sound of the wheel #}
+{% if not vice %}<script src="{{ url_for('static', filename='nikiforos/ops.js') }}"></script>{% endif %}
+<script src="{{ url_for('static', filename='nikiforos/home.js', v='1130') }}"></script>
+<script src="{{ url_for('static', filename='nikiforos/player.js', v='1130') }}"></script>
+{% endblock %}

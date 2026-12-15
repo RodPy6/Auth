@@ -1,0 +1,33 @@
+{# drawn for the landing page from the apps' code; colours and motion come from landing.css (.dg …). #}
+<svg class="dg" viewBox="0 0 1200 560" role="img" aria-labelledby="dg5-t dg5-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg5-t">How BreachScaner checks you</title><desc id="dg5-d">After the visitor agrees on the home page, BreachScaner asks Auth for their email and takes their IP address from Cloudflare. It asks Shodan InternetDB what is exposed at that IP, proxycheck.io whether it is a VPN, and XposedOrNot which breaches include the email, then shows the results once without storing anything. If Auth does not answer, an apology page is shown.</desc>
+<path class="dg-edge dg-flow" d="M320 85 L420 85"/>
+<path class="dg-head dg-flow" d="M420 85 L410.0 89.6 L410.0 80.4z"/>
+<path class="dg-edge dg-flow" d="M780 85 L880 85"/>
+<path class="dg-head dg-flow" d="M880 85 L870.0 89.6 L870.0 80.4z"/>
+<path class="dg-head dg-flow" d="M780 85 L790.0 80.4 L790.0 89.6z"/>
+<path class="dg-edge dg-dash" d="M560 130 L560.0 158.0 Q560 170 548.0 170.0 L222.0 170.0 Q210 170 210.0 182.0 L210 220"/>
+<path class="dg-head dg-dash" d="M210 220 L205.4 210.0 L214.6 210.0z"/>
+<path class="dg-edge dg-dash" d="M600 130 L600 220"/>
+<path class="dg-head dg-dash" d="M600 220 L595.4 210.0 L604.6 210.0z"/>
+<path class="dg-edge dg-dash" d="M640 130 L640.0 158.0 Q640 170 652.0 170.0 L978.0 170.0 Q990 170 990.0 182.0 L990 220"/>
+<path class="dg-head dg-dash" d="M990 220 L985.4 210.0 L994.6 210.0z"/>
+<path class="dg-edge dg-ok" d="M210 306 L210.0 348.0 Q210 360 222.0 360.0 L548.0 360.0 Q560 360 560.0 372.0 L560 400"/>
+<path class="dg-head dg-ok" d="M560 400 L555.4 390.0 L564.6 390.0z"/>
+<path class="dg-edge dg-ok" d="M600 306 L600 400"/>
+<path class="dg-head dg-ok" d="M600 400 L595.4 390.0 L604.6 390.0z"/>
+<path class="dg-edge dg-ok" d="M990 306 L990.0 348.0 Q990 360 978.0 360.0 L652.0 360.0 Q640 360 640.0 372.0 L640 400"/>
+<path class="dg-head dg-ok" d="M640 400 L635.4 390.0 L644.6 390.0z"/>
+<path class="dg-edge dg-bad" d="M1160 100 L1171.0 100.0 Q1182 100 1182.0 111.0 L1182.0 439.0 Q1182 450 1171.0 450.0 L1160 450"/>
+<path class="dg-head dg-bad" d="M1160 450 L1170.0 445.4 L1170.0 454.6z"/>
+<g class="dg-node dg-node--user"><rect x="40" y="40" width="280" height="90" rx="16"/><text class="dg-title" x="180.0" y="73.0">You · home page</text><text class="dg-sub" x="180.0" y="92.0">tick: “I agree to send my IP</text><text class="dg-sub" x="180.0" y="108.0">and email to third parties”</text></g>
+<g class="dg-node dg-node--app"><rect x="420" y="40" width="360" height="90" rx="16"/><text class="dg-title" x="600.0" y="73.0">BreachScaner</text><text class="dg-sub" x="600.0" y="92.0">breach.nikiforos.vip/scan</text><text class="dg-sub" x="600.0" y="108.0">IP from Cloudflare's header</text></g>
+<g class="dg-node dg-node--app"><rect x="880" y="40" width="280" height="90" rx="16"/><text class="dg-title" x="1020.0" y="73.0">Auth</text><text class="dg-sub" x="1020.0" y="92.0">/api/the_detective/give_info</text><text class="dg-sub" x="1020.0" y="108.0">→ your email</text></g>
+<g class="dg-node dg-node--ext"><rect x="40" y="220" width="340" height="86" rx="16"/><text class="dg-title" x="210.0" y="251.0">Shodan InternetDB</text><text class="dg-sub" x="210.0" y="270.0">your IP → open ports, software,</text><text class="dg-sub" x="210.0" y="286.0">known vulnerabilities, hostnames</text></g>
+<g class="dg-node dg-node--ext"><rect x="430" y="220" width="340" height="86" rx="16"/><text class="dg-title" x="600.0" y="259.0">proxycheck.io</text><text class="dg-sub" x="600.0" y="278.0">your IP → is it a VPN?</text></g>
+<g class="dg-node dg-node--ext"><rect x="820" y="220" width="340" height="86" rx="16"/><text class="dg-title" x="990.0" y="251.0">XposedOrNot</text><text class="dg-sub" x="990.0" y="270.0">your email → breaches: what leaked,</text><text class="dg-sub" x="990.0" y="286.0">when, how weak the passwords were</text></g>
+<g class="dg-label dg-dash"><rect x="363.6" y="159" width="32.8" height="22" rx="11"/><text x="380" y="174">IP</text></g>
+<g class="dg-label dg-dash"><rect x="794.0" y="159" width="52.0" height="22" rx="11"/><text x="820" y="174">email</text></g>
+<g class="dg-node dg-node--ok"><rect x="300" y="400" width="600" height="100" rx="16"/><text class="dg-title" x="600.0" y="430.0">Results page</text><text class="dg-sub" x="600.0" y="449.0">your network · VPN or not · every breach, opened one by one</text><text class="dg-sub" x="600.0" y="465.0">shown once: nothing is saved</text><text class="dg-sub" x="600.0" y="481.0">a service that doesn't answer leaves its card empty</text></g>
+<g class="dg-node dg-node--bad"><rect x="940" y="400" width="220" height="100" rx="16"/><text class="dg-title" x="1050.0" y="438.0">Sorry page</text><text class="dg-sub" x="1050.0" y="457.0">Auth didn't answer:</text><text class="dg-sub" x="1050.0" y="473.0">“try again”</text></g>
+</svg>

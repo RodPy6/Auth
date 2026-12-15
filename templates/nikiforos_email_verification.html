@@ -1,0 +1,23 @@
+{% extends "auth_base.html" %}
+{% from "_macros.html" import token_field, arrow %}
+{# GET/POST /verify_email — sign-up step 3 of 3 (after register_password) #}
+
+{% block title %}{{ t("Επιβεβαίωση email · nikiforos.vip") }}{% endblock %}
+{% block steps %}{% with step=3, total=3 %}{% include "_steps.html" %}{% endwith %}{% endblock %}
+{% block heading %}{{ t("Έλεγξε το email σου.") }}{% endblock %}
+{% block lede %}
+  {{ t("Σου έστειλα έναν κωδικό") }}{% if session.get("email") %} {{ t("στο") }} <strong>{{ session.get("email") }}</strong>{% endif %}.
+  {{ t("Γράψ' τον παρακάτω για να συνεχίσεις.") }}
+{% endblock %}
+
+{% block panel %}
+<form class="form" method="post" action="{{ url_for('verify_email') }}" data-busy>
+  {{ token_field() }}
+  <button class="btn btn--block" type="submit">{{ t("Επιβεβαίωση") }} {{ arrow() }}</button>
+  <p class="form-row">
+    <a class="link" href="{{ url_for('auth') }}#signup">{{ t("Άλλο email") }}</a>
+  </p>
+</form>
+{% endblock %}
+
+{% block foot %}{{ t("Δεν το βλέπεις; Κοίτα και στα ανεπιθύμητα (spam). Αν πάλι δεν ήρθε:") }} <a class="mail" href="mailto:support@nikiforos.vip">support@nikiforos.vip</a>.{% endblock %}

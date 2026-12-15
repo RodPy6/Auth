@@ -1,6 +1,9 @@
 import os
 
 
+# APP HOST
+FLASK_HOST = os.environ.get("FLASK_HOST", "0.0.0.0")
+
 # Conventions
 INVALID_INPUT = b"invalid_input"
 

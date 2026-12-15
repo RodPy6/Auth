@@ -693,24 +693,6 @@ def clear_used_token(user_id: int, purpose: str):
         raise DatabaseError(str(e))
 
 
-def fetch_invitation_code():
-    try:
-        with get_data_base() as cursor:
-            cursor.execute("""
-            SELECT
-                code
-            FROM
-                invitation
-            """)
-            result = cursor.fetchone()
-            if result is None:
-                raise DatabaseError("Fetch invitation code failed.")
-            return result[0]
-
-    except Exception:
-        raise DatabaseError("Fetch invitation code failed.")
-
-
 def check_if_user_exists(user_id: int):
     try:
         user_id = validators.id_check(user_id, "user")
@@ -751,26 +733,6 @@ def fetch_registered_users_count():
 
     except Exception:
         raise DatabaseError("Fetching registered users failed.")
-
-
-def update_invitation_code(new_code: str):
-    try:
-        with get_data_base() as cursor:
-            cursor.execute("""
-            UPDATE
-                invitation
-            SET
-                code = %s
-            """, (new_code, ))
-            if cursor.rowcount == 0:
-                raise InputError("The invitation code is identical.")
-            return True
-
-    except InputError:
-        raise
-    except Exception:
-        raise DatabaseError("Invitation code update failed.")
-
 
 
 def check_if_is_admin(user_id: int):

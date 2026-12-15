@@ -1,0 +1,105 @@
+{#
+  _weather_icon.html: a drawn, animated weather picture for every condition unimportant_feature.py can return
+  (the Open-Meteo weather codes), day and night. Styled and animated in home.css (.wx-*).
+
+  weather_kind(cond)        -> one word for the card's colour: sunny, clear-night, cloudy, fog, drizzle, rain,
+                               freezing, snow, storm, unknown
+  weather_icon(cond, night) -> the <svg>
+
+  cond is the English text from weather_data ("Partly cloudy", "Heavy freezing rain", ...). The words decide:
+  slight / light = 1, moderate = 2, heavy / dense / violent = 3 drops, flakes or hailstones per wave.
+#}
+
+{% macro weather_kind(cond) -%}
+{%- set c = (cond or "")|lower -%}
+{%- if "thunder" in c -%}storm
+{%- elif "freezing" in c or "rime" in c -%}freezing
+{%- elif "snow" in c -%}snow
+{%- elif "drizzle" in c -%}drizzle
+{%- elif "rain" in c -%}rain
+{%- elif "fog" in c -%}fog
+{%- elif "overcast" in c or "cloudy" in c -%}cloudy
+{%- elif "clear" in c -%}sunny
+{%- else -%}unknown{%- endif -%}
+{%- endmacro %}
+
+{# one cloud. x, y = where its bottom-left corner goes; s = scale; cls = extra class #}
+{% macro cloud(x, y, s, cls="") -%}
+<g class="wx-cloud {{ cls }}" transform="translate({{ x }} {{ y }}) scale({{ s }})"><path d="M9 27h26a10 10 0 0 0 1-20a14 14 0 0 0-27 3a9 9 0 0 0 0 17z"/></g>
+{%- endmacro %}
+
+{% macro sun(cx, cy, r) -%}
+<g class="wx-sun"><circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}"/><g class="wx-rays" style="transform-origin: {{ cx }}px {{ cy }}px">{% for a in range(0, 360, 45) %}<path d="M{{ cx }} {{ cy - r - 4 }}v-4" transform="rotate({{ a }} {{ cx }} {{ cy }})"/>{% endfor %}</g></g>
+{%- endmacro %}
+
+{% macro moon(cx, cy, r, stars=false) -%}
+<g class="wx-moon-g"><path class="wx-moon" d="M{{ cx + r * 0.35 }} {{ cy - r }}a{{ r }} {{ r }} 0 1 0 {{ r * 0.65 }} {{ r * 1.55 }}a{{ r * 0.82 }} {{ r * 0.82 }} 0 0 1-{{ r * 0.65 }}-{{ r * 1.55 }}z"/>
+{% if stars %}{% for sx, sy, d in [(50, 14, 0), (14, 46, 0.9), (54, 44, 1.7)] %}<path class="wx-star" style="--d: -{{ d }}s; transform-origin: {{ sx }}px {{ sy }}px" d="M{{ sx }} {{ sy - 3 }}l.9 2.100 2.100.9-2.100.9-.9 2.100-.9-2.100-2.100-.9 2.100-.9z"/>{% endfor %}{% endif %}</g>
+{%- endmacro %}
+
+{# what falls from the cloud: n pieces spread under it, each with its own delay so they never fall in step #}
+{% macro fall(kind, n, slant=0, top=38) -%}
+{%- set xs = {1: [32], 2: [26, 38], 3: [22, 32, 42], 4: [21, 29, 37, 45], 5: [19, 26, 33, 40, 47], 6: [18, 24, 30, 36, 42, 48], 7: [17, 22, 27, 32, 37, 42, 47]}[n] -%}
+<g class="wx-fall wx-fall--{{ kind }}">
+{%- for x in xs %}{% set d = (loop.index0 * 0.37) % 1 %}{% set y = top + (loop.index0 % 2) * 4 %}
+{%- if kind in ("rain", "drizzle", "freeze") -%}
+<path style="--d: -{{ d }}" d="M{{ x }} {{ y }}l{{ -slant * 0.5 if kind == 'drizzle' else -slant }} {{ 3.5 if kind == 'drizzle' else 8 }}"/>
+{%- elif kind == "snow" -%}
+<g style="--d: -{{ d }}; transform-origin: {{ x }}px {{ y + 3 }}px"><path d="M{{ x }} {{ y }}v6M{{ x - 2.600 }} {{ y + 1.500 }}l5.200 3M{{ x + 2.600 }} {{ y + 1.500 }}l-5.200 3"/></g>
+{%- elif kind == "grains" -%}
+<circle style="--d: -{{ d }}" cx="{{ x }}" cy="{{ y + 1 }}" r="1.400"/>
+{%- elif kind == "hail" -%}
+<circle style="--d: -{{ d }}" cx="{{ x }}" cy="{{ y + 1 }}" r="2.600"/>
+{%- endif -%}
+{%- endfor %}
+</g>
+{%- endmacro %}
+
+{% macro weather_icon(cond, night=false) -%}
+{%- set c = (cond or "")|lower -%}
+{%- set lvl = 1 if ("slight" in c or "light" in c) else 3 if ("heavy" in c or "dense" in c or "violent" in c) else 2 -%}
+{%- set n = {1: 2, 2: 3, 3: 5}[lvl] -%}
+{%- set kind = weather_kind(cond) -%}
+<svg class="wx wx--{{ kind }}{% if night %} wx--night{% endif %} wx--lvl{{ lvl }}" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if "thunderstorm" in c %}
+  {{ cloud(15, 2, 0.85, "wx-cloud--back") }}{{ cloud(8, 7, 1, "wx-cloud--dark") }}
+  <path class="wx-bolt" d="M35 34l-6 10h6l-4 10"/>
+  {% if "hail" in c %}{{ fall("hail", 2 if "slight" in c else 4) }}{% else %}{{ fall("rain", 3, 2) }}{% endif %}
+{%- elif "freezing" in c %}
+  {{ cloud(9, 7, 0.98, "wx-cloud--cold") }}
+  {{ fall("drizzle" if "drizzle" in c else "freeze", n, 1) }}
+  <g class="wx-ice"><path d="M51 44v10M46.700 46.500l8.600 5M55.300 46.500l-8.600 5"/></g>
+{%- elif "drizzle" in c %}
+  {{ cloud(9, 7, 0.98) }}{{ fall("drizzle", n + 1) }}
+{%- elif "snow shower" in c %}
+  {% if night %}{{ moon(20, 13, 9) }}{% else %}{{ sun(20, 13, 8) }}{% endif %}
+  {{ cloud(11, 8, 0.95) }}{{ fall("snow", n) }}
+{%- elif "snow grains" in c %}
+  {{ cloud(9, 7, 0.98) }}{{ fall("grains", 7) }}
+{%- elif "snow" in c %}
+  {{ cloud(9, 7, 0.98) }}{{ fall("snow", n) }}
+{%- elif "rain shower" in c %}
+  {% if night %}{{ moon(20, 13, 9) }}{% else %}{{ sun(20, 13, 8) }}{% endif %}
+  {{ cloud(11, 8, 0.95) }}{{ fall("rain", 7 if lvl == 3 else n, 3 if lvl == 3 else 1.500) }}
+{%- elif "rain" in c %}
+  {% if lvl == 3 %}{{ cloud(14, 3, 0.85, "wx-cloud--back") }}{% endif %}
+  {{ cloud(9, 7, 0.98, "wx-cloud--dark" if lvl == 3 else "") }}{{ fall("rain", 7 if lvl == 3 else n, 2 if lvl == 3 else 1) }}
+{%- elif "fog" in c %}
+  {{ cloud(10, 10, 0.95, "wx-cloud--faint") }}
+  <g class="wx-fog"><path d="M10 40h34"/><path d="M18 47h38"/><path d="M8 54h30"/></g>
+  {% if "rime" in c %}{% for sx, sy, d in [(48, 40, 0), (42, 55, 0.8), (14, 48, 1.500)] %}<path class="wx-star wx-frost" style="--d: -{{ d }}s; transform-origin: {{ sx }}px {{ sy }}px" d="M{{ sx }} {{ sy - 3 }}l.9 2.100 2.100.9-2.100.9-.9 2.100-.9-2.100-2.100-.9 2.100-.9z"/>{% endfor %}{% endif %}
+{%- elif "overcast" in c %}
+  {{ cloud(16, 8, 0.85, "wx-cloud--back") }}{{ cloud(6, 20, 1.05) }}
+{%- elif "partly" in c %}
+  {% if night %}{{ moon(24, 22, 11) }}{% else %}{{ sun(24, 22, 10) }}{% endif %}
+  {{ cloud(12, 24, 1) }}
+{%- elif "mainly clear" in c %}
+  {% if night %}{{ moon(28, 28, 13, true) }}{% else %}{{ sun(28, 28, 12) }}{% endif %}
+  {{ cloud(30, 36, 0.55, "wx-cloud--small") }}
+{%- elif "clear" in c %}
+  {% if night %}{{ moon(30, 32, 15, true) }}{% else %}{{ sun(32, 32, 12) }}{% endif %}
+{%- else %}
+  {{ cloud(8, 14, 1.05) }}<text class="wx-q" x="30" y="37" text-anchor="middle">?</text>
+{%- endif %}
+</svg>
+{%- endmacro %}

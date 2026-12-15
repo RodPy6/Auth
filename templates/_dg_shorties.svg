@@ -1,0 +1,42 @@
+{# drawn for the landing page from the apps' code; colours and motion come from landing.css (.dg …). #}
+<svg class="dg" viewBox="0 0 1200 680" role="img" aria-labelledby="dg8-t dg8-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg8-t">How Shorties makes and opens links</title><desc id="dg8-d">A signed-in user's link is checked first: only http or https, only ports 80 and 443, no local or private addresses and not nikiforos.vip itself. A plain link gets a random code; a locked link also gets a random password that is shown once and stored only as a bcrypt hash, with an optional number of tries. Anyone can open a code: a plain link redirects, a locked one asks for the password, and every wrong password uses up a try until the link is deleted.</desc>
+<g class="dg-group"><rect x="20" y="20" width="1160" height="300" rx="22"/><text x="38" y="44">MAKING A LINK</text></g>
+<g class="dg-group"><rect x="20" y="340" width="1160" height="320" rx="22"/><text x="38" y="364">OPENING A LINK</text></g>
+<path class="dg-edge dg-flow" d="M210 106 L240 106"/>
+<path class="dg-head dg-flow" d="M240 106 L230.0 110.6 L230.0 101.4z"/>
+<path class="dg-edge dg-flow" d="M440 106 L470 106"/>
+<path class="dg-head dg-flow" d="M470 106 L460.0 110.6 L460.0 101.4z"/>
+<path class="dg-edge dg-own" d="M780 106 L816 106"/>
+<path class="dg-head dg-own" d="M816 106 L806.0 110.6 L806.0 101.4z"/>
+<path class="dg-edge dg-flow" d="M625 162 L625 206"/>
+<path class="dg-head dg-flow" d="M625 206 L620.4 196.0 L629.6 196.0z"/>
+<path class="dg-edge dg-flow" d="M740 162 L740.0 173.0 Q740 184 751.0 184.0 L977.0 184.0 Q988 184 988.0 195.0 L988 206"/>
+<path class="dg-head dg-flow" d="M988 206 L983.4 196.0 L992.6 196.0z"/>
+<path class="dg-edge dg-flow" d="M220 432 L256 432"/>
+<path class="dg-head dg-flow" d="M256 432 L246.0 436.6 L246.0 427.4z"/>
+<path class="dg-edge dg-ok" d="M486 432 L522 432"/>
+<path class="dg-head dg-ok" d="M522 432 L512.0 436.6 L512.0 427.4z"/>
+<path class="dg-edge dg-flow" d="M486 452 L495.0 452.0 Q504 452 504.0 461.0 L504.0 480.0 Q504 492 516.0 492.0 L808.0 492.0 Q820 492 820.0 480.0 L820.0 441.0 Q820 432 829.0 432.0 L838 432"/>
+<path class="dg-head dg-flow" d="M838 432 L828.0 436.6 L828.0 427.4z"/>
+<path class="dg-edge dg-bad" d="M371 474 L371 530"/>
+<path class="dg-head dg-bad" d="M371 530 L366.4 520.0 L375.6 520.0z"/>
+<path class="dg-edge dg-ok" d="M900 474 L900.0 500.0 Q900 512 888.0 512.0 L671.0 512.0 Q662 512 662.0 521.0 L662 530"/>
+<path class="dg-head dg-ok" d="M662 530 L657.4 520.0 L666.6 520.0z"/>
+<path class="dg-edge dg-bad" d="M1000 474 L1000 530"/>
+<path class="dg-head dg-bad" d="M1000 530 L995.4 520.0 L1004.6 520.0z"/>
+<g class="dg-node dg-node--user"><rect x="40" y="66" width="170" height="80" rx="16"/><text class="dg-title" x="125.0" y="102.0">You</text><text class="dg-sub" x="125.0" y="121.0">signed in</text></g>
+<g class="dg-node dg-node--app"><rect x="240" y="66" width="200" height="80" rx="16"/><text class="dg-title" x="340.0" y="102.0">Shorties</text><text class="dg-sub" x="340.0" y="121.0">/add_url</text></g>
+<g class="dg-node dg-node--plain"><rect x="470" y="50" width="310" height="112" rx="16"/><text class="dg-title dg-title--sm" x="625.0" y="84.8">URL check</text><text class="dg-sub" x="625.0" y="103.8">http or https · ports 80, 443</text><text class="dg-sub" x="625.0" y="119.8">no localhost, private IPs</text><text class="dg-sub" x="625.0" y="135.8">or nikiforos.vip · ≤ 2048 chars</text></g>
+<g class="dg-node dg-db"><path class="dg-db__body" d="M816 58 v80 a172.0 11 0 0 0 344 0 v-80 a172.0 11 0 0 0 -344 0z"/><path class="dg-db__lid" d="M816 58 a172.0 11 0 0 0 344 0"/><text class="dg-title dg-title--sm" x="988.0" y="97.2">Links DB · MySQL</text><text class="dg-sub" x="988.0" y="115.2">urls: owner · name · code</text><text class="dg-sub" x="988.0" y="130.2">locked · tries · password hash</text></g>
+<g class="dg-node dg-node--plain"><rect x="470" y="206" width="310" height="90" rx="16"/><text class="dg-title dg-title--sm" x="625.0" y="237.8">Plain link</text><text class="dg-sub" x="625.0" y="256.8">a random 6-byte code</text><text class="dg-sub" x="625.0" y="272.8">retried if it's taken</text></g>
+<g class="dg-node dg-node--plain"><rect x="816" y="206" width="344" height="90" rx="16"/><text class="dg-title dg-title--sm" x="988.0" y="229.8">Locked link</text><text class="dg-sub" x="988.0" y="248.8">a 32-byte password, shown once</text><text class="dg-sub" x="988.0" y="264.8">kept only as a bcrypt hash</text><text class="dg-sub" x="988.0" y="280.8">optional number of tries</text></g>
+<g class="dg-label dg-own"><rect x="772.0" y="121" width="52.0" height="22" rx="11"/><text x="798" y="136">saved</text></g>
+<g class="dg-node dg-node--user"><rect x="40" y="390" width="180" height="84" rx="16"/><text class="dg-title" x="130.0" y="428.0">Anyone</text><text class="dg-sub" x="130.0" y="447.0">no sign-in needed</text></g>
+<g class="dg-node dg-node--app"><rect x="256" y="390" width="230" height="84" rx="16"/><text class="dg-title" x="371.0" y="420.0">Shorties</text><text class="dg-sub" x="371.0" y="439.0">url.nikiforos.vip/&lt;code&gt;</text><text class="dg-sub" x="371.0" y="455.0">looked up in Links DB</text></g>
+<g class="dg-node dg-node--ok"><rect x="522" y="390" width="280" height="84" rx="16"/><text class="dg-title" x="662.0" y="428.0">Plain link</text><text class="dg-sub" x="662.0" y="447.0">straight to the address</text></g>
+<g class="dg-node dg-node--plain"><rect x="838" y="390" width="322" height="84" rx="16"/><text class="dg-title dg-title--sm" x="999.0" y="426.8">Locked link</text><text class="dg-sub" x="999.0" y="445.8">a password page first</text></g>
+<g class="dg-node dg-node--bad"><rect x="256" y="530" width="230" height="96" rx="16"/><text class="dg-title" x="371.0" y="574.0">Unknown code</text><text class="dg-sub" x="371.0" y="593.0">404 page</text></g>
+<g class="dg-node dg-node--ok"><rect x="522" y="530" width="280" height="96" rx="16"/><text class="dg-title" x="662.0" y="566.0">Right password</text><text class="dg-sub" x="662.0" y="585.0">bcrypt match</text><text class="dg-sub" x="662.0" y="601.0">→ straight to the address</text></g>
+<g class="dg-node dg-node--bad"><rect x="838" y="530" width="322" height="96" rx="16"/><text class="dg-title" x="999.0" y="566.0">Wrong password</text><text class="dg-sub" x="999.0" y="585.0">one try less;</text><text class="dg-sub" x="999.0" y="601.0">at 0 the link is deleted</text></g>
+</svg>

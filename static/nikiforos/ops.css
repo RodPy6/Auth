@@ -1,0 +1,405 @@
+/* nikiforos.vip log-in pages: the soldier-at-the-laptop logo.
+   Pitch black, armour greys, and the green of the laptop screen. Loaded by auth_base.html only. */
+
+.theme-ops {
+  --bg: #030404;
+  --ink: #e4ebe6; --ink-soft: #b9c6bd; --ink-dim: #8a978e;
+  --accent: #5fe08a; --accent-hot: #d2ffdf; --accent-deep: #0b4a22;
+  --accent-rgb: 95, 224, 138; --accent-tint: #cfe9d7;
+  --steel: #7d8a86; --steel-rgb: 125, 138, 134;
+  --red: #ff5c6c; --red-rgb: 255, 92, 108;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  background: var(--bg);
+}
+
+/* ---------- background: the dark room, lit only by the screen ---------- */
+.ops-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--bg); }
+.ops-bg::before {   /* the screen's glow spilling into the room */
+  content: ""; position: absolute; inset: -20%;
+  background:
+    radial-gradient(38% 34% at 30% 52%, rgba(var(--accent-rgb), .10), transparent 70%),
+    radial-gradient(60% 50% at 75% 45%, rgba(var(--steel-rgb), .07), transparent 70%);
+  animation: ops-breathe 7s ease-in-out infinite;
+}
+.ops-bg::after {    /* faint scanlines, like an old terminal */
+  content: ""; position: absolute; inset: 0; opacity: .5;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px);
+}
+@keyframes ops-breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+
+/* ---------- the logo where the photo used to be ---------- */
+.theme-ops .stage__photo { position: relative; }
+.theme-ops .stage__photo img {
+  width: 100%; max-width: 560px; margin: 0 auto; aspect-ratio: 1; height: auto;
+  object-fit: contain; border-radius: 0; box-shadow: none;
+  /* the square's edges fade into the room */
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  animation: ops-logo-in 1.1s cubic-bezier(.2, .8, .25, 1) both;
+}
+.ops-screen {   /* the laptop screen flickers like it's printing output */
+  position: absolute; left: 69.5%; top: 51%; width: 25%; height: 13%;
+  transform: translate(-50%, -50%) skewX(-4deg);
+  border-radius: 6px; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(var(--accent-rgb), .35), transparent);
+  filter: blur(8px);
+  animation: ops-screen 3.2s steps(1, end) infinite;
+}
+@keyframes ops-logo-in { from { opacity: 0; transform: scale(.97); filter: brightness(.4); } }
+@keyframes ops-screen {
+  0% { opacity: .55; } 18% { opacity: .85; } 31% { opacity: .6; } 47% { opacity: 1; }
+  52% { opacity: .5; } 68% { opacity: .9; } 84% { opacity: .65; } 100% { opacity: .55; }
+}
+
+/* ---------- panel ---------- */
+.theme-ops .glass {
+  background: rgba(8, 11, 10, .72);
+  border: 1px solid rgba(var(--accent-rgb), .16);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.theme-ops .panel { position: relative; animation: ops-rise .7s .15s cubic-bezier(.2, .8, .25, 1) both; }
+.theme-ops .panel::before {   /* a status LED strip along the top */
+  content: ""; position: absolute; left: 26px; right: 26px; top: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .9) 30%, rgba(var(--accent-rgb), .9) 70%, transparent);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), .7);
+}
+@keyframes ops-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* brand: a terminal prompt with a blinking cursor */
+.theme-ops .brand {
+  font-family: var(--font-mono); font-style: normal; font-weight: 700; font-size: 17px; letter-spacing: .02em;
+  color: var(--ink); text-shadow: none; animation: none;
+  display: inline-flex; align-items: center; gap: 2px;
+}
+.theme-ops .brand:hover { color: #fff; }
+.brand__prompt { color: var(--accent); margin-right: 8px; text-shadow: 0 0 10px rgba(var(--accent-rgb), .6); }
+.brand__cursor {
+  display: inline-block; width: .55em; height: 1.05em; margin-left: 3px; transform: translateY(1px);
+  background: var(--accent); box-shadow: 0 0 10px rgba(var(--accent-rgb), .8);
+  animation: ops-blink 1.1s steps(1, end) infinite;
+}
+@keyframes ops-blink { 50% { opacity: 0; } }
+
+.theme-ops .title {
+  font-family: var(--font-display); font-weight: 800; font-style: normal; letter-spacing: -.015em;
+  font-size: clamp(30px, 6vw, 38px); color: #f3f8f4;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, .8);
+}
+.theme-ops .lede { color: var(--ink-soft); text-shadow: none; }
+.theme-ops .lede strong { color: var(--accent-hot); }
+
+/* steps: segments of a progress bar */
+.theme-ops .steps__bar span { background: rgba(var(--steel-rgb), .3); border-radius: 2px; }
+.theme-ops .steps__bar span.is-done { background: var(--accent); }
+.theme-ops .steps__label { font-family: var(--font-mono); letter-spacing: .08em; color: var(--ink-dim); }
+
+/* tabs: a segmented switch */
+.theme-ops .tabs { border-radius: 14px; background: rgba(0, 0, 0, .5); border-color: rgba(var(--steel-rgb), .2); }
+.theme-ops .tab { border-radius: 10px; }
+.theme-ops .tab[aria-selected="true"] {
+  color: #04130a; background: var(--accent);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), .35);
+}
+
+/* fields */
+.theme-ops .field > label, .theme-ops .label { font-family: var(--font-mono); font-weight: 600; letter-spacing: .1em; color: var(--ink-dim); }
+.theme-ops .input {
+  border-radius: 12px; border-color: rgba(var(--steel-rgb), .3); background: rgba(0, 0, 0, .55);
+  caret-color: var(--accent);
+}
+.theme-ops .input::placeholder { color: #5f6b65; }
+.theme-ops .input:hover { border-color: rgba(var(--steel-rgb), .5); }
+.theme-ops .input:focus {
+  border-color: var(--accent); background: rgba(0, 0, 0, .75);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .15), 0 0 22px rgba(var(--accent-rgb), .18);
+}
+.theme-ops .input--token { font-family: var(--font-mono); color: var(--accent); text-shadow: 0 0 10px rgba(var(--accent-rgb), .5); }
+
+/* buttons: the main one is solid screen-green */
+.theme-ops .btn {
+  border-radius: 12px; border: 0; background: var(--accent); color: #04130a; text-shadow: none;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .6), 0 0 24px rgba(var(--accent-rgb), .3), 0 10px 26px rgba(0, 0, 0, .5);
+}
+.theme-ops .btn:hover { color: #04130a; background: #7cf0a2; box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .8), 0 0 34px rgba(var(--accent-rgb), .45), 0 10px 26px rgba(0, 0, 0, .5); }
+.theme-ops .btn svg { transition: transform .25s cubic-bezier(.2, .8, .25, 1); }
+.theme-ops .btn:hover svg { transform: translateX(3px); }
+.theme-ops .btn--ghost { background: rgba(0, 0, 0, .4); color: var(--ink-soft); box-shadow: inset 0 0 0 1px rgba(var(--steel-rgb), .35); }
+.theme-ops .btn--ghost:hover { background: rgba(var(--steel-rgb), .12); color: #fff; box-shadow: inset 0 0 0 1px rgba(var(--steel-rgb), .6); }
+
+.theme-ops .link, .theme-ops .mail { color: var(--accent); text-decoration-color: rgba(var(--accent-rgb), .45); }
+.theme-ops .link:hover, .theme-ops .mail:hover { color: var(--accent-hot); }
+.theme-ops .panel__foot { border-top-color: rgba(var(--steel-rgb), .18); }
+
+/* toasts */
+.theme-ops .toast { background: rgba(6, 9, 8, .94); }
+.theme-ops .toast--error   { --t: var(--red);    --t-rgb: var(--red-rgb); }
+.theme-ops .toast--success { --t: var(--accent); --t-rgb: var(--accent-rgb); }
+
+/* =========================================================
+   HOME (nikiforos_home.html): the apps in the middle, the logo in the bottom-left corner
+   ========================================================= */
+.ops-art { position: absolute; margin: 0; aspect-ratio: 1; }
+.ops-art img {
+  position: relative; width: 100%; height: 100%; object-fit: contain;
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  animation: ops-logo-in 1.2s cubic-bezier(.2, .8, .25, 1) both;
+}
+.page-home .ops-art { left: -2vw; bottom: -5vh; width: min(70vh, 52vw, 780px); }
+.page-home .ops-art::before {   /* a soft green glow behind the logo */
+  content: ""; position: absolute; inset: 14% 10% 18% 14%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--accent-rgb), .20), rgba(var(--accent-rgb), .06) 60%, transparent);
+  filter: blur(34px); animation: ops-breathe 6s ease-in-out infinite;
+}
+.page-home .ops-art img { filter: brightness(1.12) contrast(1.05); }
+.page-home .ops-art .ops-screen { z-index: 1; background: radial-gradient(closest-side, rgba(var(--accent-rgb), .5), transparent); }
+@media (max-width: 899px) { .page-home .ops-art { left: -14vw; bottom: -3vh; width: min(112vw, 620px); opacity: .9; } }
+
+/* the apps: centred, a little above the middle of the screen */
+.theme-ops.page-home .home__main {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; align-self: center;
+  margin: 0 auto; padding: 0 0 30vh; max-width: 660px;
+}
+.theme-ops.page-home .home__main .title { font-size: clamp(34px, 7vw, 52px); text-align: center; }
+
+/* =========================================================
+   TYPING TERMINAL: «> nikiforos.vip» in the top-left corner (home and landing; ops.js runs it)
+   ========================================================= */
+.term { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; min-width: 0;
+  font-family: var(--font-mono); font-weight: 700; font-size: 17px; letter-spacing: .02em; color: var(--ink); }
+.term__field { display: inline-grid; position: relative; max-width: calc(100vw - 230px); overflow: hidden; }
+.term__mirror, .term__input { grid-area: 1 / 1; font: inherit; letter-spacing: inherit; white-space: pre; padding: 0; margin: 0; line-height: 1.4; }
+.term__mirror { visibility: hidden; }
+.term:focus-within .term__mirror { padding-right: 2px; }
+.term__input { width: 0; min-width: 100%; background: none; border: 0; outline: none; color: inherit; caret-color: var(--accent); }
+.term:focus-within .term__field::after {
+  content: ""; position: absolute; left: 0; right: -6px; bottom: -4px; height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent); box-shadow: 0 0 8px rgba(var(--accent-rgb), .7);
+}
+.term__cursor { display: inline-block; flex: none; width: .55em; height: 1.05em; margin-left: 0;
+  background: var(--accent); box-shadow: 0 0 10px rgba(var(--accent-rgb), .8); animation: ops-blink 1.1s steps(1, end) infinite; }
+.term__cursor.is-typing { animation: none; }
+.term__cursor.is-hidden { visibility: hidden; }
+.land__mark { min-width: 0; flex: 1 1 auto; }
+.land__top .btn { flex: none; }
+.land__mark .term__field { max-width: calc(100vw - 210px); }
+@media (max-width: 480px) { .land__mark .term { font-size: 15px; } .land__mark { gap: 8px; } .land__top .btn--sm { padding: 0 12px; } }
+
+/* tiles: dark cards, green when you point at one */
+.theme-ops .tile {
+  border-radius: 18px; background: rgba(8, 11, 10, .78);
+  border: 1px solid rgba(var(--steel-rgb), .22);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .6);
+}
+.theme-ops .tile:hover, .theme-ops .is-wheel .shelf__item.is-center .tile {
+  border-color: rgba(var(--accent-rgb), .55);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .65), 0 0 24px rgba(var(--accent-rgb), .18);
+}
+.theme-ops .tile__mark { font-family: var(--font-mono); font-size: 18px; border-radius: 12px; }
+.theme-ops .tile__mark--photo { border-radius: 16px; }
+.theme-ops .tile__name { font-family: var(--font-display); font-style: normal; font-weight: 800; font-size: 18px; color: #f1f7f3; }
+.theme-ops .tile__host { font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; color: var(--ink-dim); }
+.theme-ops .tile__go { color: var(--accent); }
+/* every app tile the same size, in both themes: the name may take two lines, the address always sits on the bottom line */
+.tile { box-sizing: border-box; width: 168px; height: 176px; min-height: 0; grid-template-rows: auto 1fr auto; }
+.tile__name { align-self: end; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tile__host { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* an app that isn't live yet: a «Σύντομα» badge instead of the arrow, no link, the icon a little dimmer */
+.tile--soon { cursor: default; }
+.tile--soon .tile__mark--photo img { filter: saturate(.7) brightness(.8); }
+.tile__soon {
+  position: absolute; top: 10px; right: 10px; padding: 4px 8px; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent); background: rgba(var(--accent-rgb), .1); border: 1px solid rgba(var(--accent-rgb), .45);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), .25);
+}
+
+.theme-ops .shelf__nav { background: rgba(8, 11, 10, .85); border: 1px solid rgba(var(--steel-rgb), .25); color: var(--ink-soft); }
+.theme-ops .shelf__nav:hover { color: var(--accent); border-color: rgba(var(--accent-rgb), .5); background: rgba(8, 11, 10, .95); }
+.theme-ops .shelf__track { scrollbar-color: rgba(var(--accent-rgb), .3) transparent; }
+
+/* Account window */
+.theme-ops dialog.modal { background: rgba(7, 10, 9, .97); border-color: rgba(var(--accent-rgb), .18); }
+.theme-ops dialog.modal::backdrop { background: rgba(0, 0, 0, .72); }
+.theme-ops dialog.modal .title { font-size: 26px; }
+.theme-ops .who { background: rgba(var(--accent-rgb), .05); border-color: rgba(var(--accent-rgb), .16); border-radius: 16px; }
+.theme-ops .who__badge { font-family: var(--font-mono); font-size: 20px; border-radius: 12px; }
+.theme-ops .who__name { font-family: var(--font-display); font-style: normal; font-weight: 800; font-size: 19px; color: #f1f7f3; }
+.theme-ops .who__mail { font-family: var(--font-mono); font-size: 12.5px; }
+.theme-ops .action { border-radius: 14px; border-color: rgba(var(--steel-rgb), .2); background: rgba(0, 0, 0, .35); }
+.theme-ops .action:hover { border-color: rgba(var(--accent-rgb), .5); background: rgba(var(--accent-rgb), .06); }
+.theme-ops .action__icon { border-radius: 10px; }
+.theme-ops .btn--danger { background: var(--red); color: #fff; box-shadow: 0 0 22px rgba(var(--red-rgb), .3); }
+.theme-ops .btn--danger:hover { background: #ff7684; color: #fff; }
+.theme-ops .modal__grab { background: rgba(var(--steel-rgb), .4); }
+
+/* =========================================================
+   Niki.4Ø4.OS (personal_ai.html): dark room, green screen light.
+   The message animations come from nikiforos.css and are left as they are.
+   ========================================================= */
+/* the logo in the chat's bottom-left corner, just above the message box
+   (the cameo appears in the same spot on the right) */
+.theme-ops .ops-art--chat {
+  top: auto; right: auto; left: 8px; bottom: 84px; z-index: 0;
+  width: clamp(190px, 25vw, 330px); transform: none; opacity: .62; pointer-events: none;
+}
+.theme-ops .ops-art--chat::before {
+  content: ""; position: absolute; inset: 18%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--accent-rgb), .18), transparent); filter: blur(22px);
+}
+.theme-ops .ops-art--chat img { position: relative; }
+/* Niki.4Ø4.OS artwork: wider than tall, so the figure keeps its own shape; its laptop screen flickers */
+.theme-ops .ops-art--niki { aspect-ratio: 700 / 483; width: clamp(220px, 28vw, 380px); opacity: .7; }
+.theme-ops .ops-art--niki img { -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); }
+.theme-ops .ops-art--niki .ops-screen { left: 73%; top: 64%; width: 26%; height: 27%; transform: translate(-50%, -50%) skewX(-3deg); }
+.theme-ops .messages { position: relative; z-index: 1; }
+@media (max-width: 760px) { .theme-ops .ops-art--chat { width: 160px; left: 0; bottom: 78px; opacity: .45; } .theme-ops .ops-art--niki { width: 190px; } }
+.theme-ops .sidebar { background: rgba(6, 8, 7, .88); border-right-color: rgba(var(--steel-rgb), .18); }
+.theme-ops .sidebar .brand { font-size: 19px; }
+.theme-ops .chat__head { border-bottom-color: rgba(var(--steel-rgb), .14); }
+.theme-ops .chat__title { font-family: var(--font-mono); font-weight: 600; font-size: 14px; color: var(--ink-dim); }
+.theme-ops .msg__who { font-family: var(--font-mono); letter-spacing: .12em; }
+.theme-ops .msg--user .msg__body { background: rgba(var(--accent-rgb), .09); border-color: rgba(var(--accent-rgb), .3); color: #f1fff5; }
+.theme-ops .msg--failed .msg__body { border-color: rgba(var(--red-rgb), .7); }
+.theme-ops .msg__body code { font-family: var(--font-mono); background: rgba(var(--accent-rgb), .08); color: #c9f5d6; }
+.theme-ops .msg__body pre { background: rgba(0, 0, 0, .72); border-color: rgba(var(--steel-rgb), .22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); }
+.theme-ops .msg__body pre code { color: #d9f7e2; background: none; }
+.theme-ops .composer form { border-radius: 18px; border-color: rgba(var(--steel-rgb), .28); background: rgba(6, 9, 8, .82); }
+.theme-ops .composer form:focus-within { border-color: rgba(var(--accent-rgb), .6); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .1); }
+.theme-ops .composer textarea { caret-color: var(--accent); }
+.theme-ops .composer textarea::placeholder { color: #5f6b65; }
+.theme-ops .send { border-radius: 50%; }
+.composer__note--legal { margin-top: 3px; font-size: 11.5px; opacity: .85; }
+.composer__note--legal span { color: var(--accent); font-weight: 600; }
+.theme-ops .nav-link:hover { background: rgba(var(--steel-rgb), .1); }
+
+/* =========================================================
+   LANDING (nikiforos_landing.html): your photo next to your text
+   ========================================================= */
+.land {
+  min-height: 100vh; min-height: 100dvh; max-width: 1240px; margin: 0 auto;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column;
+}
+@media (min-width: 720px) { .land { padding-left: 40px; padding-right: 40px; } }
+.land__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+.land__mark { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.land__mark img {
+  width: 40px; height: 40px; border-radius: 12px; object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .35), 0 0 16px rgba(var(--accent-rgb), .25);
+}
+.land__mark:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+/* the logo, round and large, above your name */
+.land__avatar {
+  position: relative; margin: 0 0 26px; width: clamp(110px, 12vw, 156px); aspect-ratio: 1;
+  border-radius: 50%; overflow: hidden; isolation: isolate;
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .55), 0 0 0 7px rgba(var(--accent-rgb), .08), 0 0 34px rgba(var(--accent-rgb), .28), 0 18px 40px rgba(0, 0, 0, .6);
+  animation: land-ring 5s ease-in-out infinite;
+}
+.land__avatar img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.32) translate(1%, 4%); }
+.land__avatar .ops-screen { left: 59%; top: 55%; width: 32%; height: 17%; }
+/* Vice City landing: the round picture is the photo, close on the face */
+.land__avatar--photo img { transform: none; object-position: 72% 38%; }
+
+@keyframes land-ring {
+  50% { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .8), 0 0 0 9px rgba(var(--accent-rgb), .1), 0 0 48px rgba(var(--accent-rgb), .4), 0 18px 40px rgba(0, 0, 0, .6); }
+}
+@media (max-width: 899px) { .land__avatar { width: 104px; margin-bottom: 20px; } }
+
+.land__hero {
+  flex: 1; display: grid; align-items: center; gap: 28px;
+  padding: 28px 0 40px;
+}
+@media (min-width: 900px) {
+  .land__hero { grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: 64px; padding: 24px 0 48px; }
+}
+.land__text { max-width: 600px; animation: ops-rise .8s .15s cubic-bezier(.2, .8, .25, 1) both; }
+.land__role {
+  margin: 0 0 14px; display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+}
+.land__role::before { content: ""; width: 26px; height: 1px; background: var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb), .8); }
+.land__name {
+  margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -.025em;
+  font-size: clamp(38px, 6.4vw, 72px); line-height: 1.02; color: #f3f8f4;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, .8);
+}
+.land__p { margin: 18px 0 0; font-size: clamp(16px, 1.5vw, 18px); line-height: 1.7; color: var(--ink-soft); }
+.land__p + .land__p { margin-top: 12px; }
+/* small facts under the name on the landing page (Age, Country, … from developer_info) */
+.land__facts { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.land__facts li { font-family: var(--font-mono); font-size: 13px; color: var(--ink); padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb), .3); background: rgba(var(--accent-rgb), .06); }
+.land__facts span { color: var(--accent); margin-right: 4px; }
+
+.land__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+/* the photo, in its own colours; HUD corners on top */
+.land__photo {
+  position: relative; margin: 0; width: 100%; max-width: 460px; justify-self: center;
+  aspect-ratio: 3 / 4; border-radius: 22px; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .75), 0 0 0 1px rgba(var(--steel-rgb), .22), 0 0 60px rgba(var(--accent-rgb), .08);
+  animation: ops-logo-in 1.1s cubic-bezier(.2, .8, .25, 1) both;
+}
+.land__photo img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;
+  /* the photo file is already cropped close on you; this is only the slow hover zoom */
+  transform: scale(1.03); transition: transform 1.2s cubic-bezier(.2, .8, .25, 1);
+}
+.land__photo:hover img { transform: scale(1.07); }
+.land__scan {   /* faint scanlines and a slow sweep, like a thermal camera */
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px);
+}
+.land__scan::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 22%; top: -22%;
+  background: linear-gradient(to bottom, transparent, rgba(var(--accent-rgb), .10), transparent);
+  animation: land-sweep 6s linear infinite;
+}
+@keyframes land-sweep { to { top: 100%; } }
+.land__hud { position: absolute; inset: 14px; z-index: 3; pointer-events: none; }
+.land__hud i { position: absolute; width: 22px; height: 22px; border: 2px solid var(--accent); opacity: .85; filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), .7)); }
+.land__hud i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+.land__hud i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; }
+.land__hud i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
+.land__hud i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+
+.land__foot { padding-top: 16px; border-top: 1px solid rgba(var(--steel-rgb), .16); font-size: 13px; color: var(--ink-dim); }
+
+@media (max-width: 899px) {   /* phones: the photo first, a little shorter */
+  .land__hero { padding-top: 16px; }
+  .land__photo { order: -1; max-width: 520px; aspect-ratio: 4 / 4.3; }
+  .land__text { max-width: none; }
+  .land__actions .btn { flex: 1 1 auto; }
+}
+
+/* «Ο developer» button: home top bar and the log-in page's top-right corner */
+.topbar__actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.dev-link svg { width: 17px; height: 17px; color: var(--accent); }
+.dev-link--corner { position: fixed; z-index: 30; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
+/* home top bar: the terminal takes the room it needs, the buttons stay on one line */
+.page-home .topbar { flex-wrap: nowrap; }
+.page-home .topbar .term { flex: 1 1 auto; }
+.page-home .topbar .term__field { max-width: calc(100vw - 360px); }
+@media (max-width: 600px) {   /* phones: both buttons shrink to their icons so «nikiforos.vip» always fits */
+  .topbar__actions .btn { width: 44px; padding: 0; gap: 0; }
+  .topbar__actions .topbar__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .page-home .topbar .term__field { max-width: calc(100vw - 170px); }
+}
+
+/* the Admin button on home, only for admins: the terminal gets a little less room */
+.admin-link svg { color: var(--accent); }
+.page-home .topbar:has(.admin-link) .term__field { max-width: calc(100vw - 480px); }
+@media (max-width: 600px) { .page-home .topbar:has(.admin-link) .term__field { max-width: calc(100vw - 222px); } }
+
+/* ---------- phones: the logo on top, a little smaller ---------- */
+@media (max-width: 919px) {
+  .theme-ops .stage { gap: 0; padding-top: max(16px, env(safe-area-inset-top)); }
+  .theme-ops .stage__photo { max-width: 300px; margin-bottom: -18px; }
+  .theme-ops .stage__photo img { max-height: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-bg::before, .ops-screen, .brand__cursor, .theme-ops .stage__photo img, .theme-ops .panel, .ops-art img, .page-home .ops-art::before, .term__cursor, .land__text, .land__photo, .land__scan::after, .land__avatar { animation: none; }
+}

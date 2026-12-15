@@ -1,0 +1,47 @@
+{# drawn for the landing page from the apps' code; colours and motion come from landing.css (.dg …). #}
+<svg class="dg" viewBox="0 0 1200 790" role="img" aria-labelledby="dg3-t dg3-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg3-t">Who is trusted, and what follows a change</title><desc id="dg3-d">Every app trusts the login cookie that Auth signed. Admin Superpowers, both uptime monitors, BreachScaner and Download Apps also forward that cookie to Auth over localhost; Auth alone answers whether the user is an admin, what their email is and what their role is. Shorties depends on Auth for the signed-in user's id: without it, it can't create a short link, save it or list your saved links. Niki.4Ø4.OS only checks the cookie and sends visitors without one to sign in. When an account is deleted, Auth deletes the user row first, then asks Niki.4Ø4.OS and Shorties to erase what they hold; a failed step is written down so it can be finished later.</desc>
+<g class="dg-group"><rect x="20" y="20" width="1160" height="392" rx="22"/><text x="38" y="44">ONLY AUTH KNOWS WHO YOU ARE</text></g>
+<g class="dg-group"><rect x="20" y="430" width="1160" height="342" rx="22"/><text x="38" y="454">WHEN AN ACCOUNT IS DELETED</text></g>
+<path class="dg-edge dg-flow" d="M344 78.5 L408.0 78.5 Q420 78.5 420.0 90.5 L420.0 210.0 Q420 222 432.0 222.0 L470 222"/>
+<path class="dg-head dg-flow" d="M470 222 L460.0 226.6 L460.0 217.4z"/>
+<path class="dg-edge dg-flow" d="M344 135.5 L408.0 135.5 Q420 135.5 420.0 147.5 L420.0 210.0 Q420 222 432.0 222.0 L470 222"/>
+<path class="dg-edge dg-flow" d="M344 192.5 L408.0 192.5 Q420 192.5 420.0 204.5 L420.0 210.0 Q420 222 432.0 222.0 L470 222"/>
+<path class="dg-edge dg-flow" d="M344 249.5 L408.0 249.5 Q420 249.5 420.0 237.5 L420.0 234.0 Q420 222 432.0 222.0 L470 222"/>
+<path class="dg-edge dg-flow" d="M344 306.5 L408.0 306.5 Q420 306.5 420.0 294.5 L420.0 234.0 Q420 222 432.0 222.0 L470 222"/>
+<path class="dg-edge dg-dash" d="M344 363.5 L392.0 363.5 Q404 363.5 404.0 351.5 L404.0 234.0 Q404 222 416.0 222.0 L470 222"/>
+<path class="dg-head dg-dash" d="M470 222 L460.0 226.6 L460.0 217.4z"/>
+<path class="dg-edge dg-own" d="M710 222 L800 222"/>
+<path class="dg-head dg-own" d="M800 222 L790.0 226.6 L790.0 217.4z"/>
+<path class="dg-head dg-own" d="M710 222 L720.0 217.4 L720.0 226.6z"/>
+<path class="dg-edge dg-flow" d="M264 518 L300 518"/>
+<path class="dg-head dg-flow" d="M300 518 L290.0 522.6 L290.0 513.4z"/>
+<path class="dg-edge dg-flow" d="M550 518 L590 518"/>
+<path class="dg-head dg-flow" d="M590 518 L580.0 522.6 L580.0 513.4z"/>
+<path class="dg-edge dg-flow" d="M840 518 L880 518"/>
+<path class="dg-head dg-flow" d="M880 518 L870.0 522.6 L870.0 513.4z"/>
+<path class="dg-edge dg-ok" d="M1018 554 L1018 640"/>
+<path class="dg-head dg-ok" d="M1018 640 L1013.4 630.0 L1022.6 630.0z"/>
+<path class="dg-edge dg-bad" d="M715 554 L715 640"/>
+<path class="dg-head dg-bad" d="M715 640 L710.4 630.0 L719.6 630.0z"/>
+<path class="dg-edge dg-bad" d="M940 554 L940.0 585.0 Q940 597 928.0 597.0 L812.0 597.0 Q800 597 800.0 609.0 L800 640"/>
+<path class="dg-head dg-bad" d="M800 640 L795.4 630.0 L804.6 630.0z"/>
+<g class="dg-node dg-node--app"><rect x="44" y="54" width="300" height="49" rx="16"/><text class="dg-title" x="194.0" y="74.5">Admin Superpowers</text><text class="dg-sub" x="194.0" y="93.5">asks: is this cookie an admin?</text></g>
+<g class="dg-node dg-node--app"><rect x="44" y="111" width="300" height="49" rx="16"/><text class="dg-title" x="194.0" y="131.5">Uptime monitors ×2</text><text class="dg-sub" x="194.0" y="150.5">admin API · same question</text></g>
+<g class="dg-node dg-node--app"><rect x="44" y="168" width="300" height="49" rx="16"/><text class="dg-title" x="194.0" y="188.5">BreachScaner</text><text class="dg-sub" x="194.0" y="207.5">asks: what is your email?</text></g>
+<g class="dg-node dg-node--app"><rect x="44" y="225" width="300" height="49" rx="16"/><text class="dg-title" x="194.0" y="245.5">Download Apps</text><text class="dg-sub" x="194.0" y="264.5">asks: what is your role?</text></g>
+<g class="dg-node dg-node--app"><rect x="44" y="282" width="300" height="49" rx="16"/><text class="dg-title" x="194.0" y="302.5">Shorties</text><text class="dg-sub" x="194.0" y="321.5">Auth user id: create · save · list links</text></g>
+<g class="dg-node dg-node--app"><rect x="44" y="339" width="300" height="49" rx="16"/><text class="dg-title" x="194.0" y="359.5">Niki.4Ø4.OS</text><text class="dg-sub" x="194.0" y="378.5">trusts Auth's signed cookie</text></g>
+<g class="dg-node dg-node--app"><rect x="470" y="172" width="240" height="100" rx="16"/><text class="dg-title" x="590.0" y="210.0">Auth</text><text class="dg-sub" x="590.0" y="229.0">signs the cookie at sign-in</text><text class="dg-sub" x="590.0" y="245.0">and answers: 200 · 403 · 404</text></g>
+<g class="dg-node dg-db"><path class="dg-db__body" d="M800 178 v72 a178.0 11 0 0 0 356 0 v-72 a178.0 11 0 0 0 -356 0z"/><path class="dg-db__lid" d="M800 178 a178.0 11 0 0 0 356 0"/><text class="dg-title dg-title--sm" x="978.0" y="213.2">Auth DB · MySQL</text><text class="dg-sub" x="978.0" y="231.2">role: user · trusted · admin</text><text class="dg-sub" x="978.0" y="246.2">email: HMAC (to find) + Fernet (to read)</text></g>
+<text class="dg-note dg-note--dim" x="590" y="306">Nobody else keeps passwords or emails.</text>
+<text class="dg-note dg-note--dim" x="590" y="324">Without the cookie, every app sends you to sign in.</text>
+<g class="dg-label dg-flow"><rect x="551.2" y="345" width="77.6" height="22" rx="11"/><text x="590" y="360">asks Auth</text></g>
+<g class="dg-label dg-dash"><rect x="731.2" y="345" width="173.6" height="22" rx="11"/><text x="818" y="360">checks the cookie itself</text></g>
+<g class="dg-node dg-node--user"><rect x="44" y="482" width="220" height="72" rx="16"/><text class="dg-title" x="154.0" y="514.0">You · Delete account</text><text class="dg-sub" x="154.0" y="533.0">Auth · delete_account</text></g>
+<g class="dg-node dg-db"><path class="dg-db__body" d="M300 478 v74 a125.0 11 0 0 0 250 0 v-74 a125.0 11 0 0 0 -250 0z"/><path class="dg-db__lid" d="M300 478 a125.0 11 0 0 0 250 0"/><text class="dg-title dg-title--sm" x="425.0" y="506.8">1 · Auth DB</text><text class="dg-sub" x="425.0" y="524.8">the user row is deleted;</text><text class="dg-sub" x="425.0" y="539.8">tokens, passwords, limits</text><text class="dg-sub" x="425.0" y="554.8"> and short links cascade</text></g>
+<g class="dg-node dg-node--app"><rect x="590" y="482" width="250" height="72" rx="16"/><text class="dg-title" x="715.0" y="506.0">2 · Niki.4Ø4.OS</text><text class="dg-sub" x="715.0" y="525.0">DELETE …/erase_user_data</text><text class="dg-sub" x="715.0" y="541.0">the chats are erased</text></g>
+<g class="dg-node dg-node--app"><rect x="880" y="482" width="276" height="72" rx="16"/><text class="dg-title" x="1018.0" y="506.0">3 · Shorties</text><text class="dg-sub" x="1018.0" y="525.0">…/erase_user_data</text><text class="dg-sub" x="1018.0" y="541.0">the links are erased</text></g>
+<g class="dg-node dg-node--ok"><rect x="880" y="640" width="276" height="84" rx="16"/><text class="dg-title" x="1018.0" y="670.0">Nothing is left</text><text class="dg-sub" x="1018.0" y="689.0">you're signed out</text><text class="dg-sub" x="1018.0" y="705.0">and see a goodbye message</text></g>
+<g class="dg-node dg-node--bad"><rect x="300" y="640" width="540" height="84" rx="16"/><text class="dg-title" x="570.0" y="670.0">A step fails</text><text class="dg-sub" x="570.0" y="689.0">the user id and the step go to incomplete_deletions,</text><text class="dg-sub" x="570.0" y="705.0">you're signed out, the rest is finished later</text></g>
+</svg>

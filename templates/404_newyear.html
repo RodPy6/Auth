@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{#
+  The New Year 404: black and gold. The zero of 404 is a clock showing the visitor's real time; champagne
+  bubbles rise behind it. base.html already adds the theme's fireworks on every click and the 2027
+  countdown, so this page only asks the visitor to use them. Shown by personalserver404.html when the
+  theme is newyear. Extends base.html, so it has the site icon and the language switch.
+#}
+{% block title %}404 · nikiforos.vip{% endblock %}
+{% block body_class %}app-auth page-404 page-404--ny{% endblock %}
+
+{% block head %}
+<style>
+  .ny4 { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; padding: 30px 16px 130px; text-align: center; }
+  .ny4__kicker { margin: 0 0 18px; font: 700 12px var(--font-display); letter-spacing: .5em; text-transform: uppercase; color: #cdb27a; padding-left: .5em; animation: ny4-in .8s cubic-bezier(.2, .8, .25, 1) both; }
+  .ny4__num { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2.400vw, 20px); margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(96px, 26vw, 190px); line-height: .9; animation: ny4-in .9s .1s cubic-bezier(.25, 1.2, .4, 1) both; }
+  .ny4__num b { background: linear-gradient(180deg, #fff6dc 0%, #f0cf85 36%, #b8893b 70%, #7a5a1f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 30px rgba(217, 180, 100, .35)); }
+  @keyframes ny4-in { from { opacity: 0; transform: translateY(22px) scale(.95); filter: blur(8px); } }
+  /* the clock that stands in for the zero */
+  .clock0 { position: relative; flex: none; width: .82em; height: .82em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1d1a14, #0b0b0c 70%);
+    border: .05em solid #d9b464; box-shadow: 0 0 0 .016em #0b0b0c, 0 0 0 .032em rgba(217, 180, 100, .5), 0 0 50px rgba(217, 180, 100, .35), inset 0 0 26px rgba(217, 180, 100, .16); }
+  .clock0 i { position: absolute; left: 50%; top: 50%; width: 2px; margin-left: -1px; border-radius: 2px; background: #f2deb0; transform-origin: 50% 100%; transform: translateY(-100%) rotate(var(--a, 0deg)); }
+  .clock0 .h { height: 24%; width: 4px; margin-left: -2px; background: linear-gradient(#fff6dc, #c9a051); }
+  .clock0 .m { height: 36%; width: 3px; margin-left: -1.500px; background: linear-gradient(#fff6dc, #c9a051); }
+  .clock0 .s { height: 40%; width: 1.500px; background: #e2575e; }
+  .clock0::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; background: repeating-conic-gradient(from -1deg, #d9b464 0 2deg, transparent 2deg 30deg); -webkit-mask: radial-gradient(circle, transparent 0 62%, #000 63%); mask: radial-gradient(circle, transparent 0 62%, #000 63%); opacity: .8; }
+  .clock0::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8%; height: 8%; margin: -4%; border-radius: 50%; background: #f0cf85; box-shadow: 0 0 8px #f0cf85; }
+  .ny4__title { margin: 22px 0 0; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: clamp(17px, 3.800vw, 24px); line-height: 1.35;
+    background: var(--gold-text, linear-gradient(180deg, #fff6dc, #c9a051)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: ny4-in .9s .2s cubic-bezier(.2, .8, .25, 1) both; }
+  .ny4__text { margin: 10px auto 0; max-width: 40ch; font-size: 15px; line-height: 1.65; color: var(--ink-soft); animation: ny4-in .9s .28s cubic-bezier(.2, .8, .25, 1) both; }
+  .ny4__path { display: inline-block; max-width: 100%; margin: 14px 0 0; padding: 6px 14px; font-family: var(--font-mono); font-size: 12.500px; letter-spacing: .06em; color: #f2deb0; overflow-wrap: anywhere; border: 1px solid rgba(217, 180, 100, .45); background: rgba(11, 11, 12, .6); }
+  .ny4__go { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; animation: ny4-in .9s .36s cubic-bezier(.2, .8, .25, 1) both; }
+  .ny4__go .btn { min-height: 48px; padding: 0 22px; gap: 8px; text-decoration: none; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+  .ny4__go .btn:hover { transform: translateY(-2px); } .ny4__go svg { width: 17px; height: 17px; }
+  /* champagne */
+  .fizz { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .fizz i { position: absolute; bottom: -20px; left: var(--l); width: var(--s); height: var(--s); border-radius: 50%; border: 1px solid rgba(240, 207, 133, .7); background: radial-gradient(circle at 30% 30%, rgba(255, 246, 220, .5), transparent 60%); animation: fizz var(--d) linear var(--w) infinite; opacity: 0; }
+  @keyframes fizz { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: .8; } 100% { transform: translate3d(var(--x), -110vh, 0); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ny4__kicker, .ny4__num, .ny4__title, .ny4__text, .ny4__go, .fizz i { animation: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fizz" id="fizz" aria-hidden="true"></div>
+<main class="ny4">
+  <p class="ny4__num" aria-hidden="true"><b>4</b><span class="clock0" id="clock0"><i class="h"></i><i class="m"></i><i class="s"></i></span><b>4</b></p>
+  <h1 class="ny4__title">{{ t("Αυτή η σελίδα δεν υπάρχει.") }}</h1>
+  <p class="ny4__text">{{ t("Πάτα οπουδήποτε για πυροτεχνήματα.") }}</p>
+  <code class="ny4__path">{{ request.path }}</code>
+  <div class="ny4__go">
+    <a class="btn" href="{{ "/" if has_endpoint("follow_me") else "https://nikiforos.vip/" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.500 12 3l9 7.500"/><path d="M5 9.500V21h14V9.500"/></svg>{{ t("Στην αρχική") }}</a>
+    <button class="btn btn--ghost" type="button" data-go-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>{{ t("Πίσω") }}</button>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  "use strict";
+  document.querySelector("[data-go-back]").addEventListener("click", function () { if (history.length > 1) history.back(); else location.href = {{ ("/" if has_endpoint("follow_me") else "https://nikiforos.vip/")|tojson }}; });
+  // the clock shows the visitor's own time
+  var c = document.getElementById("clock0"), h = c.querySelector(".h"), m = c.querySelector(".m"), s = c.querySelector(".s");
+  function tick() { var d = new Date(), sec = d.getSeconds() + d.getMilliseconds() / 1000, min = d.getMinutes() + sec / 60, hr = d.getHours() % 12 + min / 60;
+    h.style.setProperty("--a", hr * 30 + "deg"); m.style.setProperty("--a", min * 6 + "deg"); s.style.setProperty("--a", sec * 6 + "deg"); }
+  tick(); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) (function loop() { tick(); requestAnimationFrame(loop); })(); else setInterval(tick, 1000);
+  // champagne bubbles
+  var fizz = document.getElementById("fizz");
+  for (var i = 0; i < 26; i++) { var b = document.createElement("i");
+    b.style.setProperty("--l", (Math.random() * 100) + "%"); b.style.setProperty("--s", (4 + Math.random() * 12) + "px");
+    b.style.setProperty("--d", (7 + Math.random() * 9) + "s"); b.style.setProperty("--w", (-Math.random() * 14) + "s"); b.style.setProperty("--x", ((Math.random() - .5) * 90) + "px"); fizz.appendChild(b); }
+})();
+</script>
+{% endblock %}

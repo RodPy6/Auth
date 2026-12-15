@@ -1,0 +1,41 @@
+{# drawn for the landing page from the apps' code; colours and motion come from landing.css (.dg …). #}
+<svg class="dg" viewBox="0 0 1200 640" role="img" aria-labelledby="dg4-t dg4-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg4-t">Signing up and signing in</title><desc id="dg4-d">Sign-up passes a Cloudflare Turnstile check first. The email is stored twice: as an HMAC hash to look it up and Fernet-encrypted to read it back; the password only as a bcrypt hash. An 8-digit code by email, valid for five minutes and stored only as a hash, proves the address. Sign-in compares bcrypt hashes, runs a dummy check for unknown emails so timing reveals nothing, and blocks an account for five minutes after five wrong passwords. Every 30 minutes MySQL events remove sign-ups that were never verified, expired recovery codes and rate-limit rows unused for six hours.</desc>
+<g class="dg-group"><rect x="20" y="20" width="1160" height="300" rx="22"/><text x="38" y="44">SIGNING UP</text></g>
+<g class="dg-group"><rect x="20" y="338" width="1160" height="282" rx="22"/><text x="38" y="362">SIGNING IN</text></g>
+<path class="dg-edge dg-flow" d="M234 99 L270 99"/>
+<path class="dg-head dg-flow" d="M270 99 L260.0 103.6 L260.0 94.4z"/>
+<path class="dg-edge dg-flow" d="M490 99 L526 99"/>
+<path class="dg-head dg-flow" d="M526 99 L516.0 103.6 L516.0 94.4z"/>
+<path class="dg-edge dg-own" d="M716 99 L752 99"/>
+<path class="dg-head dg-own" d="M752 99 L742.0 103.6 L742.0 94.4z"/>
+<path class="dg-head dg-own" d="M716 99 L726.0 94.4 L726.0 103.6z"/>
+<path class="dg-edge dg-dash" d="M621 134 L621.0 158.0 Q621 170 609.0 170.0 L392.0 170.0 Q380 170 380.0 182.0 L380 208"/>
+<path class="dg-head dg-dash" d="M380 208 L375.4 198.0 L384.6 198.0z"/>
+<path class="dg-edge dg-flow" d="M490 248 L526 248"/>
+<path class="dg-head dg-flow" d="M526 248 L516.0 252.6 L516.0 243.4z"/>
+<path class="dg-edge dg-ok" d="M716 248 L752 248"/>
+<path class="dg-head dg-ok" d="M752 248 L742.0 252.6 L742.0 243.4z"/>
+<path class="dg-edge dg-flow" d="M234 417 L270 417"/>
+<path class="dg-head dg-flow" d="M270 417 L260.0 421.6 L260.0 412.4z"/>
+<path class="dg-edge dg-ok" d="M490 405 L526 405"/>
+<path class="dg-head dg-ok" d="M526 405 L516.0 409.6 L516.0 400.4z"/>
+<path class="dg-edge dg-bad" d="M380 452 L380.0 464.0 Q380 476 392.0 476.0 L1002.0 476.0 Q1009 476 1009.0 469.0 L1009 462"/>
+<path class="dg-head dg-bad" d="M1009 462 L1013.6 472.0 L1004.4 472.0z"/>
+<path class="dg-edge dg-dash" d="M330 452 L330 512"/>
+<path class="dg-head dg-dash" d="M330 512 L325.4 502.0 L334.6 502.0z"/>
+<g class="dg-node dg-node--user"><rect x="44" y="64" width="190" height="70" rx="16"/><text class="dg-title" x="139.0" y="95.0">Sign-up form</text><text class="dg-sub" x="139.0" y="114.0">email · username</text></g>
+<g class="dg-node dg-node--ext"><rect x="270" y="64" width="220" height="70" rx="16"/><text class="dg-title" x="380.0" y="95.0">Cloudflare Turnstile</text><text class="dg-sub" x="380.0" y="114.0">token checked by Auth</text></g>
+<g class="dg-node dg-node--app"><rect x="526" y="64" width="190" height="70" rx="16"/><text class="dg-title" x="621.0" y="95.0">Auth</text><text class="dg-sub" x="621.0" y="114.0">/sign_up</text></g>
+<g class="dg-node dg-db"><path class="dg-db__body" d="M752 58 v74 a202.0 11 0 0 0 404 0 v-74 a202.0 11 0 0 0 -404 0z"/><path class="dg-db__lid" d="M752 58 a202.0 11 0 0 0 404 0"/><text class="dg-title dg-title--sm" x="954.0" y="94.2">Auth DB · MySQL</text><text class="dg-sub" x="954.0" y="112.2">email → HMAC-SHA256 (to find) + Fernet (to read)</text><text class="dg-sub" x="954.0" y="127.2">password → bcrypt · username as typed</text></g>
+<g class="dg-node dg-node--ext"><rect x="270" y="208" width="220" height="80" rx="16"/><text class="dg-title" x="380.0" y="236.0">Gmail SMTP</text><text class="dg-sub" x="380.0" y="255.0">an 8-digit code</text><text class="dg-sub" x="380.0" y="271.0">valid for 5 minutes</text></g>
+<g class="dg-node dg-node--app"><rect x="526" y="208" width="190" height="80" rx="16"/><text class="dg-title" x="621.0" y="236.0">Code typed in</text><text class="dg-sub" x="621.0" y="255.0">compared as</text><text class="dg-sub" x="621.0" y="271.0">HMAC hashes</text></g>
+<g class="dg-node dg-node--ok"><rect x="752" y="208" width="404" height="80" rx="16"/><text class="dg-title" x="954.0" y="236.0">Account created</text><text class="dg-sub" x="954.0" y="255.0">the code is deleted · you can sign in</text><text class="dg-sub" x="954.0" y="271.0">(recovery uses the same code path)</text></g>
+<g class="dg-label dg-dash"><rect x="394.0" y="159" width="212.0" height="22" rx="11"/><text x="500" y="174">only the code's hash is stored</text></g>
+<g class="dg-node dg-node--user"><rect x="44" y="382" width="190" height="70" rx="16"/><text class="dg-title" x="139.0" y="413.0">Sign-in form</text><text class="dg-sub" x="139.0" y="432.0">email · password</text></g>
+<g class="dg-node dg-node--app"><rect x="270" y="382" width="220" height="70" rx="16"/><text class="dg-title" x="380.0" y="413.0">Auth</text><text class="dg-sub" x="380.0" y="432.0">/log_in</text></g>
+<g class="dg-node dg-node--ok"><rect x="526" y="372" width="300" height="90" rx="16"/><text class="dg-title" x="676.0" y="405.0">Right password</text><text class="dg-sub" x="676.0" y="424.0">bcrypt match · one cookie</text><text class="dg-sub" x="676.0" y="440.0">for every *.nikiforos.vip app</text></g>
+<g class="dg-node dg-node--bad"><rect x="862" y="372" width="294" height="90" rx="16"/><text class="dg-title" x="1009.0" y="405.0">Wrong password</text><text class="dg-sub" x="1009.0" y="424.0">5 wrong tries, then the account</text><text class="dg-sub" x="1009.0" y="440.0">is blocked for 5 minutes</text></g>
+<g class="dg-node dg-node--plain"><rect x="270" y="512" width="420" height="84" rx="16"/><text class="dg-title dg-title--sm" x="480.0" y="532.8">Unknown email</text><text class="dg-sub" x="480.0" y="551.8">a dummy bcrypt check still runs,</text><text class="dg-sub" x="480.0" y="567.8">so the answer takes the same time</text><text class="dg-sub" x="480.0" y="583.8">and doesn't reveal who has an account</text></g>
+<g class="dg-node dg-node--plain"><rect x="722" y="512" width="434" height="84" rx="16"/><text class="dg-title dg-title--sm" x="939.0" y="532.8">MySQL events, every 30 minutes</text><text class="dg-sub" x="939.0" y="551.8">sign-ups never verified are removed,</text><text class="dg-sub" x="939.0" y="567.8">expired recovery codes are deleted,</text><text class="dg-sub" x="939.0" y="583.8">rate-limit rows unused for 6 hours go</text></g>
+</svg>

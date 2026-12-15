@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{#
+  The Christmas 404: a snow globe. The snowman stands inside next to a little 404 sign; snow drifts down,
+  and a click (or a shake of the phone) stirs it up. Shown by personalserver404.html when the theme is
+  christmas. Extends base.html, so it has the site icon, the Christmas backdrop and the language switch.
+#}
+{% block title %}404 · nikiforos.vip{% endblock %}
+{% block body_class %}app-auth page-404 page-404--xmas{% endblock %}
+
+{% block head %}
+<style>
+  .xm { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 24px 16px 110px; text-align: center; }
+  .page-404--xmas .stage__photo, .page-404--xmas .ops-art { display: none; }      /* the snowman lives in the globe here */
+  .globe { position: relative; width: min(340px, 78vw); cursor: pointer; -webkit-tap-highlight-color: transparent; border: 0; padding: 0; background: none; animation: xm-in .9s cubic-bezier(.25, 1.2, .4, 1) both; }
+  @keyframes xm-in { from { opacity: 0; transform: translateY(26px) scale(.92); filter: blur(8px); } }
+  .globe__glass { position: relative; display: block; aspect-ratio: 1; border-radius: 50%; overflow: hidden; isolation: isolate;
+    background: radial-gradient(circle at 50% 78%, #3b2a36 0, #1b1220 55%, #120b14 100%);
+    border: 2px solid rgba(255, 255, 255, .5);
+    box-shadow: inset 0 0 0 6px rgba(255, 255, 255, .05), inset 18px 26px 50px rgba(255, 255, 255, .13), inset -22px -30px 60px rgba(0, 0, 0, .55), 0 0 70px rgba(232, 194, 122, .25), 0 30px 60px rgba(0, 0, 0, .55); }
+  .globe__glass::before { content: ""; position: absolute; z-index: 4; left: 13%; top: 9%; width: 34%; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .5), transparent); transform: rotate(-28deg); pointer-events: none; }
+  .globe__hill { position: absolute; z-index: 1; left: -10%; right: -10%; bottom: -34%; height: 60%; border-radius: 50%; background: radial-gradient(circle at 50% 0%, #fff 0, #e6ecf6 45%, #b9c4d8 100%); }
+  .globe__man { position: absolute; z-index: 2; left: 14%; bottom: 17%; width: 46%; height: auto; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); transform-origin: 50% 100%; animation: xm-sway 5s ease-in-out infinite; }
+  @keyframes xm-sway { 50% { transform: rotate(2.500deg); } }
+  .globe__sign { position: absolute; z-index: 2; right: 12%; bottom: 20%; display: grid; justify-items: center; }
+  .globe__sign b { padding: 5px 12px 4px; border-radius: 7px; font-family: var(--serif, Georgia, serif); font-weight: 800; font-size: clamp(24px, 7vw, 34px); letter-spacing: .04em; color: #fff8ee;
+    background: linear-gradient(180deg, #d9525b, #a82c35); border: 2px solid #f3d9a4; box-shadow: 0 6px 12px rgba(0, 0, 0, .4); transform: rotate(4deg); }
+  .globe__sign i { width: 5px; height: 34px; background: linear-gradient(90deg, #7a5540, #4d3426); border-radius: 0 0 2px 2px; }
+  .globe canvas { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .globe__base { display: block; position: relative; width: 74%; height: 54px; margin: -14px auto 0; border-radius: 12px 12px 26px 26px / 12px 12px 22px 22px;
+    background: linear-gradient(180deg, #c7414a 0, #8f2630 60%, #6d1c25 100%); border: 1px solid rgba(255, 220, 200, .35); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), 0 18px 30px rgba(0, 0, 0, .5); }
+  .globe__base::before { content: ""; position: absolute; left: 8%; right: 8%; top: 44%; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #b8893b, #f3d9a4, #b8893b); }
+  .globe.is-shaken { animation: xm-shake .55s cubic-bezier(.3, .7, .4, 1); }
+  @keyframes xm-shake { 15% { transform: translateX(-12px) rotate(-5deg); } 35% { transform: translateX(11px) rotate(5deg); } 55% { transform: translateX(-8px) rotate(-3deg); } 75% { transform: translateX(5px) rotate(2deg); } }
+  .globe:focus-visible { outline: 2px solid #f3d9a4; outline-offset: 8px; border-radius: 30px; }
+  .xm__title { margin: 22px 0 0; font-family: var(--serif, Georgia, serif); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: clamp(21px, 5vw, 30px); line-height: 1.2; color: #fff8ee; text-shadow: 0 0 26px rgba(232, 194, 122, .35); }
+  .xm__text { margin: 8px auto 0; max-width: 38ch; font-size: 15.500px; line-height: 1.6; color: var(--ink-soft); }
+  .xm__path { display: inline-block; max-width: 100%; margin: 12px 0 0; padding: 6px 13px; border-radius: 999px; font-family: var(--font-mono); font-size: 13px; color: #f3d9a4; overflow-wrap: anywhere; background: rgba(0, 0, 0, .34); border: 1px solid rgba(232, 194, 122, .35); }
+  .xm__go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+  .xm__go .btn { min-height: 48px; padding: 0 20px; gap: 8px; text-decoration: none; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+  .xm__go .btn:hover { transform: translateY(-2px); } .xm__go svg { width: 18px; height: 18px; }
+  @media (prefers-reduced-motion: reduce) { .globe, .globe__man, .globe.is-shaken { animation: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="xm">
+  <button class="globe" type="button" id="globe" aria-label="{{ t("Πάτα τη χιονόμπαλα.") }}">
+    <span class="globe__glass">
+      <span class="globe__hill"></span>
+      <img class="globe__man" src="{{ url_for('static', filename='nikiforos/img/snowman.svg') }}" alt="" width="400" height="460">
+      <span class="globe__sign" aria-hidden="true"><b>404</b><i></i></span>
+      <canvas id="globe-snow" aria-hidden="true"></canvas>
+    </span>
+    <span class="globe__base"></span>
+  </button>
+  <h1 class="xm__title">{{ t("Αυτή η σελίδα δεν υπάρχει.") }}</h1>
+  <p class="xm__text">{{ t("Πάτα τη χιονόμπαλα.") }}</p>
+  <code class="xm__path">{{ request.path }}</code>
+  <div class="xm__go">
+    <a class="btn" href="{{ "/" if has_endpoint("follow_me") else "https://nikiforos.vip/" }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.500 12 3l9 7.500"/><path d="M5 9.500V21h14V9.500"/></svg>{{ t("Στην αρχική") }}</a>
+    <button class="btn btn--ghost" type="button" data-go-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>{{ t("Πίσω") }}</button>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  "use strict";
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelector("[data-go-back]").addEventListener("click", function () { if (history.length > 1) history.back(); else location.href = {{ ("/" if has_endpoint("follow_me") else "https://nikiforos.vip/")|tojson }}; });
+
+  /* snow inside the globe: it falls, settles, and a shake throws it all up again */
+  var globe = document.getElementById("globe"), cv = document.getElementById("globe-snow"), cx = cv.getContext("2d"), S = 0, flakes = [], running = false;
+  function size() { var r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); S = r.width; cv.width = cv.height = S * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  function make(n) { for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * S, y: Math.random() * S, vx: 0, vy: .2 + Math.random() * .5, r: 1 + Math.random() * 2.2, w: Math.random() * 6.3 }); }
+  function draw() {
+    cx.clearRect(0, 0, S, S); cx.fillStyle = "#fff";
+    var moving = false, floor = S * .8;
+    flakes.forEach(function (f) {
+      f.w += .03; f.vx *= .97; f.vy += (.55 + f.r * .12 - f.vy) * .02;      // drag, and a slow fall
+      f.x += f.vx + Math.sin(f.w) * .35; f.y += f.vy;
+      var dx = f.x - S / 2, dy = f.y - S / 2, dist = Math.sqrt(dx * dx + dy * dy), lim = S / 2 - 6;
+      if (dist > lim) { f.x = S / 2 + dx / dist * lim; f.y = S / 2 + dy / dist * lim; f.vx *= -.4; f.vy *= -.3; }   // the glass
+      if (f.y > floor + f.r * 6) { f.y = -4 + Math.random() * 8 + S * .08; f.x = S * .2 + Math.random() * S * .6; f.vx = 0; }  // back to the top
+      if (Math.abs(f.vx) > .05 || f.vy > .05) moving = true;
+      cx.globalAlpha = .55 + f.r / 6; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.3); cx.fill();
+    });
+    if (!calm) requestAnimationFrame(draw); else running = false;
+  }
+  function shake() {
+    flakes.forEach(function (f) { f.vx = (Math.random() - .5) * 13; f.vy = -(2 + Math.random() * 9); });
+    if (flakes.length < 220) make(40);
+    globe.classList.remove("is-shaken"); void globe.offsetWidth; globe.classList.add("is-shaken");
+    if (calm) draw();
+  }
+  size(); make(120); draw();
+  addEventListener("resize", size);
+  globe.addEventListener("click", shake);
+  // a real shake of the phone works too, where the browser allows it without asking
+  if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission !== "function") {
+    var lastShake = 0;
+    addEventListener("devicemotion", function (e) { var a = e.accelerationIncludingGravity; if (!a) return; var g = Math.abs(a.x) + Math.abs(a.y) + Math.abs(a.z); if (g > 32 && Date.now() - lastShake > 900) { lastShake = Date.now(); shake(); } });
+  }
+})();
+</script>
+{% endblock %}

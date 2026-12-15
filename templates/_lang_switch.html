@@ -1,0 +1,15 @@
+{#
+  Language flags, pinned to a corner of every page (included from base.html).
+  Each flag is cut into 24 thin strips so it can ripple like cloth when clicked (see nikiforos.js).
+  The links go to the current page with ?lang=el / ?lang=en; nikiforos_i18n.py stores the choice
+  in session["language"] (shared by every *.nikiforos.vip app) and redirects back.
+#}
+<nav class="lang-switch" aria-label="{{ t('Γλώσσα') }}">
+  {% for code, label in [("el", "Ελληνικά"), ("en", "English")] %}
+  <a class="lang-flag lang-flag--{{ code }}{% if lang == code %} is-active{% endif %}"
+     href="{{ lang_url(code) }}" hreflang="{{ code }}" lang="{{ code }}" title="{{ label }}"
+     aria-label="{{ label }}"{% if lang == code %} aria-current="true"{% endif %} data-lang-flag="{{ code }}">
+    <span class="lang-flag__cloth" aria-hidden="true">{% for i in range(24) %}<span style="--i:{{ i }}"></span>{% endfor %}</span>
+  </a>
+  {% endfor %}
+</nav>

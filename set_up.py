@@ -54,29 +54,6 @@ def create_tables():
         )
         """)
 
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS invitation(
-
-        code                    VARCHAR(2000)
-
-        )
-        """)
-
-        cursor.execute("""
-        SELECT
-            COUNT(*)
-        FROM
-            invitation
-        """)
-        result = cursor.fetchone()[0]
-        if not result:
-            cursor.execute("""
-            INSERT INTO
-                invitation
-                    (code)
-            VALUES
-                (%s)
-            """, (config.DEFAULT_INVITATION_PASSWORD, ))
 
         cursor.execute("""
         CREATE TABLE IF NOT EXISTS incomplete_deletions(

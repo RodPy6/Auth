@@ -1,0 +1,23 @@
+{% macro password_field(id, name, label, autocomplete="current-password", minlength=None) -%}
+<div class="field">
+  <label for="{{ id }}">{{ t(label) }}</label>
+  <div class="input-wrap">
+    <input class="input" id="{{ id }}" name="{{ name }}" type="password" required autocomplete="{{ autocomplete }}"{% if minlength %} minlength="{{ minlength }}"{% endif %}>
+    <button type="button" class="icon-btn" data-reveal="{{ id }}" aria-pressed="false" aria-label="{{ t("Εμφάνιση κωδικού") }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro token_field(id="token_input") -%}
+<div class="field">
+  <label for="{{ id }}">{{ t("Κωδικός από το email") }}</label>
+  <input class="input input--token" id="{{ id }}" name="token_input" type="text" required
+         autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus>
+</div>
+{%- endmacro %}
+
+{% macro arrow() -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+{%- endmacro %}

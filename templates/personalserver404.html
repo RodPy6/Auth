@@ -1,0 +1,16 @@
+{#
+  The site's "page not found" page. Flask renders this one file from its 404 handler:
+
+      @app.errorhandler(404)
+      def page_not_found(e):
+          return render_template("personalserver404.html"), 404
+
+  It shows the 404 that belongs to the active site theme (the same `theme` every page gets):
+      vice                     -> 404_vice.html        your sunset / flashlight page
+      christmas, xmas          -> 404_christmas.html   a snow globe
+      newyear, new_year, …     -> 404_newyear.html     a gold clock at midnight
+      anything else            -> 404_ops.html         the logo look: a terminal that searched and found nothing
+  Every one of them carries the site icon.
+#}
+{% set k = (theme|string|lower|trim) if theme is defined and theme else "" %}
+{% extends "404_vice.html" if k == "vice" else "404_christmas.html" if k in ("christmas", "xmas") else "404_newyear.html" if k in ("newyear", "new_year", "new-year", "new year") else "404_ops.html" %}

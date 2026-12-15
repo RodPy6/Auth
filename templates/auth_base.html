@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{#
+  Layout for every nikiforos.vip form page before home: the logo + one glass panel.
+  Child templates fill: title, heading (optional), lede, steps (optional), panel, foot (optional).
+  Look: follows the theme (base.html): the logo in the logo look, the photo in Vice City.
+#}
+{% set vice = theme is defined and theme == "vice" %}
+
+{% block content %}
+<div class="glow-lights" aria-hidden="true"><i></i><i></i></div>{# soft lights behind the glass panel (polish.css) #}
+{% block corner %}{% endblock %}{# optional: something pinned to a corner of the screen #}
+<main class="stage">
+  {% if vice %}
+  <figure class="stage__photo">
+    <img src="{{ url_for('static', filename='nikiforos/img/nikiforos.jpg') }}" alt="{{ t("Ο Νικηφόρος στον καναπέ με τη γάτα του, με θέα την πόλη στο ηλιοβασίλεμα") }}">
+  </figure>
+  {% else %}
+  <figure class="stage__photo" aria-hidden="true">
+    <img src="{{ url_for('static', filename='nikiforos/img/ops-logo.webp') }}" alt="" width="576" height="576">
+    <span class="ops-screen"></span>
+  </figure>
+  {% endif %}
+
+  <section class="panel glass" aria-labelledby="panel-title">
+    {% if vice %}<a class="brand" href="{{ url_for('auth') }}">nikiforos.vip</a>
+    {% else %}<a class="brand" href="{{ url_for('auth') }}"><span class="brand__prompt" aria-hidden="true">&gt;</span>nikiforos.vip<span class="brand__cursor" aria-hidden="true"></span></a>{% endif %}
+    {% block steps %}{% endblock %}
+    {% if false %}{% block heading %}{% endblock %}{% endif %}{# defines the block; it's printed below #}
+    {% set heading_html = self.heading() %}
+    {% if heading_html|trim %}<h1 class="title" id="panel-title">{{ heading_html }}</h1>
+    {# no visible heading (the password step): screen readers still get one, from the page title #}
+    {% else %}<h1 class="sr-only" id="panel-title">{{ self.title() }}</h1>{% endif %}
+    {% block lede_wrap %}<p class="lede">{% block lede %}{% endblock %}</p>{% endblock %}
+
+    {% block panel %}{% endblock %}
+
+    <footer class="panel__foot">
+      {% block foot %}{{ t("Κόλλησες κάπου; Γράψε μου στο") }} <a class="mail" href="mailto:support@nikiforos.vip">support@nikiforos.vip</a>.{% endblock %}
+    </footer>
+  </section>
+</main>
+{% endblock %}

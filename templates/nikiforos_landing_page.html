@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{#
+  The landing page. Its look follows the theme (base.html); the photo is img/landing-photo.webp in both.
+  Under the hero comes a scroll story (photos and diagrams from img/story/) that moves as you scroll.
+
+  Reads what your context_processor passes to every template:
+    content  (the text)   github   email      ← fetch_landing_page_info()
+  A route can also pass developer_info / developer_email; those win when given.
+  The text can be any of these; whatever is missing simply doesn't show:
+
+    1. One text:   "Γεια, είμαι ο Νικηφόρος.\nΦτιάχνω εφαρμογές...\n\nΔεύτερη παράγραφος..."
+                   first line = the big heading, the rest = paragraphs (split on new lines)
+    2. A list:     ["Γεια, είμαι ο Νικηφόρος.", "Πρώτη παράγραφος", "Δεύτερη παράγραφος"]
+                   first item = the heading, the rest = paragraphs
+    1b. Labelled text (what the admin dashboard saves):
+                   "Name: Nikiforos Rodopoulos\nAge: 24\nCountry: Greece\nAbout me: ..."
+                   Name = the heading, About me = the text, other labels = small facts under the heading
+    3. A dict:     {"name": "Νικηφόρος Ροδόπουλος",          heading
+                    "title": "About developer",              small green line above the heading (this is the default)
+                    "about": "κείμενο" or ["παράγραφος", ...],
+                    "links": [{"label": "GitHub", "url": "https://..."}, ...]}   buttons
+                   (also understood: "headline" for name, "role" for title, "bio" / "text" for about)
+
+  Two more, passed next to it:
+    github="https://github.com/RodPy6"          a GitHub button
+    developer_email="info@nikiforos.vip"        an Email button + the address at the bottom of the page
+    render_template("nikiforos_landing_page.html", developer_info=..., github=..., developer_email=...)
+
+  The text is shown as you pass it (no translation), so send the Greek or English
+  version according to session["language"] in your route if you want both.
+#}
+{# the text: `content` from your context_processor (fetch_landing_page_info), or developer_info if a route passes it #}
+{% set info = developer_info if developer_info is defined and developer_info else (content if content is defined else none) %}
+{% if info is string and info|trim|upper == "CONTENT" %}{% set info = none %}{% endif %}{# the table's placeholder #}
+{% set name, role, paras, links, facts = none, none, [], [], [] %}
+{% if info is mapping %}
+  {% set name = info.get("name") or info.get("headline") %}
+  {% set role = info.get("title") or info.get("role") %}
+  {% set about = info.get("about") or info.get("bio") or info.get("text") %}
+  {% if about is string %}{% set paras = about.replace("\r", "").split("\n") %}{% elif about %}{% set paras = about %}{% endif %}
+  {% set links = info.get("links") or [] %}
+{% elif info is string %}
+  {# Plain text: first line = heading, the rest = paragraphs.
+     Or labelled lines, as saved from the admin dashboard:  Name: …  /  About me: …  /  Age: 24  /  Country: Greece
+     Name → the heading, About me → the text, any other short label → a small fact under the heading. #}
+  {% set lines = info.replace("\r", "").strip().split("\n") %}
+  {% set ns = namespace(name=none, paras=[], facts=[], plain=[]) %}
+  {% for line in lines if line|trim %}
+    {% set parts = line.split(":", 1) %}
+    {% set label = parts[0]|trim %}
+    {% set key = label|lower %}
+    {% if parts|length == 2 and label and label|length <= 24 and parts[1]|trim %}
+      {% if key in ("name", "όνομα") %}{% set ns.name = parts[1]|trim %}
+      {% elif key in ("about me", "about", "bio", "σχετικά με μένα", "σχετικά") %}{% set ns.paras = ns.paras + [parts[1]|trim] %}
+      {% else %}{% set ns.facts = ns.facts + [(label, parts[1]|trim)] %}{% endif %}
+    {% else %}{% set ns.plain = ns.plain + [line|trim] %}{% endif %}
+  {% endfor %}
+  {% if ns.name %}
+    {% set name, paras, facts = ns.name, ns.paras + ns.plain, ns.facts %}
+  {% else %}
+    {% set name, paras = lines[0], lines[1:] %}
+  {% endif %}
+{% elif info %}
+  {% set items = info|list %}
+  {% if items %}{% set name, paras = items[0], items[1:] %}{% endif %}
+{% endif %}
+
+{# GitHub: a full link is used as is, a bare username becomes https://github.com/<name>;
+   the table's placeholder ("GITHUB") or anything that isn't a link is left out instead of a broken button #}
+{% set gh_raw = (github|string|trim) if github is defined and github else "" %}
+{% if gh_raw.startswith("https://") or gh_raw.startswith("http://") %}{% set gh = gh_raw %}
+{% elif "github.com" in gh_raw %}{% set gh = "https://" ~ gh_raw.lstrip("/") %}
+{% elif gh_raw and gh_raw|upper != "GITHUB" and " " not in gh_raw and "/" not in gh_raw and "." not in gh_raw %}{% set gh = "https://github.com/" ~ gh_raw %}
+{% else %}{% set gh = none %}{% endif %}
+{# Email: only a real address (the table's placeholder "EMAIL" is left out) #}
+{% set mail_in = developer_email if developer_email is defined and developer_email else (email if email is defined else none) %}
+{% set mail_raw = (mail_in|string|trim) if mail_in else "" %}
+{% set dev_mail = mail_raw if ("@" in mail_raw and " " not in mail_raw) else none %}
+
+{# the small green line above the developer's name: "title" from developer_info, or this #}
+{% set role = role or "About developer" %}
+
+{% block title %}nikiforos.vip{% endblock %}
+{% block body_class %}app-auth page-landing{% endblock %}
+{% set vice = theme is defined and theme == "vice" %}
+
+{% block head %}
+{# glass frames, the scroll story and its movement (landing.css + landing.js, this page only) #}
+<link rel="stylesheet" href="{{ url_for('static', filename='nikiforos/landing.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='nikiforos/player.css', v='1130') }}">
+{% endblock %}
+
+
+{% block content %}
+{# soft lights behind the glass; they drift as you scroll #}
+<div class="land-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="land">
+  <header class="land__top">
+    <div class="land__mark">
+      {% if vice %}
+      <a class="brand" href="{{ url_for('landing_page') if has_endpoint('landing_page') else '#' }}">nikiforos.vip</a>
+      {% else %}
+      <div class="term" data-term="nikiforos.vip">
+        <span class="brand__prompt" aria-hidden="true">&gt;</span>
+        <span class="term__field">
+          <span class="term__mirror" aria-hidden="true">nikiforos.vip</span>
+          <input class="term__input" type="text" size="1" value="nikiforos.vip" aria-label="nikiforos.vip" maxlength="80"
+                 spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+        </span>
+        <span class="term__cursor" aria-hidden="true"></span>
+      </div>
+      {% endif %}
+    </div>
+    <div class="land__topacts">
+      {# ---------- the song: the same round button as on the home page (player.css + player.js) ----------
+         It shows up only once the browser finds the file. While it plays, links on this page open in a new tab. #}
+      {% set song = {"file": "nikiforos/audio/music.mp3", "title": t("Μουσική")} %}
+      <div class="player player--mini" id="player" hidden
+           data-play="{{ t("Αναπαραγωγή") }}" data-pause="{{ t("Παύση") }}">
+        {# the browser tries these in order and plays the first one that exists; no script is involved in the search #}
+        <audio id="player-audio" preload="metadata" loop>
+          <source src="{{ url_for('static', filename=song.file) }}" type="audio/mpeg">
+          <source src="{{ url_for('static', filename='nikiforos/audio/song.mp3') }}" type="audio/mpeg">
+          <source src="/music_nikiforos.vip.mp3" type="audio/mpeg">{# the copy in nginx's own folder (/var/www/html) #}
+          <source src="/shared/music_nikiforos.vip.mp3" type="audio/mpeg">
+          <source src="{{ url_for('static', filename='music.mp3') }}" type="audio/mpeg">
+          <source src="{{ url_for('static', filename='nikiforos/music.mp3') }}" type="audio/mpeg">
+        </audio>
+        <button class="player__btn" type="button" id="player-toggle" aria-label="{{ t("Αναπαραγωγή") }}" aria-pressed="false" title="{{ song.title }}">
+          <svg class="player__ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><circle class="player__prog" cx="22" cy="22" r="20" pathLength="100"/></svg>
+          <svg class="player__ico player__ico--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.500 4.64A1 1 0 0 0 8 5.5z"/></svg>
+          <span class="player__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <svg class="player__ico player__ico--pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.500" y="5" width="4" height="14" rx="1.2"/><rect x="13.500" y="5" width="4" height="14" rx="1.2"/></svg>
+        </button>
+        <div class="player__text sr-only">
+          <span class="player__title">{{ song.title }}</span>
+          <span class="player__note">{{ t("Οι εφαρμογές ανοίγουν σε νέα καρτέλα για να συνεχίσει η μουσική") }}</span>
+        </div>
+      </div>
+    {% if has_endpoint("auth") %}
+    <a class="btn btn--ghost btn--sm" href="{{ url_for('auth') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      {{ t("Σύνδεση") }}
+    </a>
+    {% endif %}
+    </div>
+  </header>
+
+  {# ---------- the story: photos and diagrams that move in as you scroll (landing.js) ----------
+     Pictures live in static/nikiforos/img/story/. Each row gets --p (0 → 1 as it enters the screen)
+     and --d (-1 → 1 as it crosses it) from landing.js; landing.css turns those into movement. #}
+  {% macro story_img(file, w, h, alt) %}<img src="{{ url_for('static', filename='nikiforos/img/story/' ~ file) }}" alt="{{ alt }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async">{% endmacro %}
+  {% macro story_card(n, kicker, title, text, dir) %}
+  <div class="story__card lglass" data-scroll="{{ dir }}">
+    <p class="story__kicker"><span>{{ n }}</span>{{ kicker }}</p>
+    <h3 class="story__h">{{ title }}</h3>
+    <p class="story__p">{{ text }}</p>
+  </div>
+  {% endmacro %}
+  {# a system diagram: an inline drawing (templates/_dg_*.svg) that takes the theme's colours; its lines carry a
+     moving current. A click opens it large (landing.js), because on a phone the words are small. #}
+  {% macro story_map(file, tall=false, anim=true) %}
+  <div class="story__map{% if tall %} story__map--tall{% endif %}"{% if anim %} data-scroll="zoom"{% endif %} data-dg tabindex="0" role="button" aria-label="{{ t("Άνοιγμα σε πλήρες μέγεθος") }}" title="{{ t("Άνοιγμα σε πλήρες μέγεθος") }}">
+    {% include file %}
+    <span class="story__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5"/><path d="M20 4l-6 6"/><path d="M9 20H4v-5"/><path d="M4 20l6-6"/></svg></span>
+  </div>
+  {% endmacro %}
+
+  {# ---------- the first screen: the system itself (the overview diagram), with a way in ---------- #}
+  <main class="land__hero land__hero--sys">
+    <div class="sys__intro">
+      <p class="land__role">{{ t("Σχεδιασμός συστήματος") }}</p>
+      <h1 class="sys__title">{{ t("Έξι εφαρμογές, μία σύνδεση, ένας server σε ένα laptop") }}</h1>
+      <p class="sys__lede">{{ t("Flask εφαρμογές πίσω από ένα Cloudflare Tunnel, η καθεμία με τη δική της βάση. Πάτα το διάγραμμα για να το δεις σε πλήρες μέγεθος.") }}</p>
+      <div class="land__actions sys__actions">
+        {% if has_endpoint("auth") %}
+        <a class="btn" href="{{ url_for('auth') }}">{{ t("Μπες στις εφαρμογές") }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+        {% endif %}
+        <a class="btn btn--ghost" href="#story">{{ t("Πώς δουλεύει κάθε κομμάτι") }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </a>
+        <a class="btn btn--ghost sys__dev" href="#developer">
+          <span class="sys__dev-face" aria-hidden="true"><img src="{{ url_for('static', filename='nikiforos/img/landing-photo.webp') }}" alt="" width="28" height="28"></span>
+          {{ t("Γνώρισε τον άνθρωπο πίσω από το σύστημα") }}
+        </a>
+      </div>
+    </div>
+    {{ story_map("_dg_overview.svg", anim=false) }}
+  </main>
+
+  {# the invitation to scroll: floats at the bottom of the first screen, leaves once you start scrolling #}
+  <a class="scroll-cue lglass" href="#story" data-scroll-cue>
+    <span class="scroll-cue__mouse" aria-hidden="true"><i></i></span>
+    <span class="scroll-cue__text"><b>{{ t("Κύλησε κάτω") }}</b><small>{{ t("Δες πώς φτιάχνεται") }}</small></span>
+    <svg class="scroll-cue__arrows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6 6-6"/><path d="m6 13 6 6 6-6"/></svg>
+  </a>
+
+  <section class="story" id="story" aria-labelledby="story-title">
+    <header class="story__head" data-scroll-row>
+      <div data-scroll="rise">
+        <p class="land__role">{{ t("Πώς φτιάχνεται") }}</p>
+        <h2 class="story__title" id="story-title">{{ t("Από μια ιδέα στην υλοποίηση") }}</h2>
+      </div>
+    </header>
+
+    <article class="story__row story__row--flip" data-scroll-row>
+      {# the laptop is a cut-out (transparent around it), so it floats without a frame #}
+      <figure class="story__shot story__shot--cutout" data-scroll="right">{{ story_img("laptop-code.webp", 1600, 1174, t("Laptop με τον κώδικα του Niki.4Ø4.OS")) }}</figure>
+      {{ story_card("01", t("Κώδικας"), t("Από το σχέδιο στον κώδικα"), t("Το σχέδιο γίνεται Python. Εδώ το Niki.4Ø4.OS, την ώρα που μαθαίνει να μιλά με το Gemini. Αυτός ήταν ο αρχικός σχεδιασμός· αργότερα πέρασε σε μοντέλο που τρέχει τοπικά στο laptop, για καλύτερη ιδιωτικότητα και λιγότερες εξαρτήσεις."), "left") }}
+    </article>
+
+    <article class="story__wide" data-scroll-row>
+      {{ story_card("02", t("Επίβλεψη"), t("Πάντα υπό έλεγχο"), t("Δύο monitors ρωτούν κάθε υπηρεσία κάθε 5 δευτερόλεπτα αν είναι ζωντανή. Αν κάποια πέσει, ή ξανασηκωθεί, μου έρχεται iMessage."), "left") }}
+      {{ story_map("_dg_health.svg") }}
+    </article>
+
+    <article class="story__wide" data-scroll-row>
+      {{ story_card("03", t("Έλεγχος"), t("Ποιος επιτρέπεται και τι αλλάζει"), t("Μόνο το Auth ξέρει ποιος είσαι: όλες οι εφαρμογές εμπιστεύονται το cookie που υπογράφει, και ο πίνακας ελέγχου, τα monitors, το Shorties, το BreachScaner και το Download Apps το ρωτούν κιόλας πριν κάνουν οτιδήποτε. Και όταν σβήνεται ένας λογαριασμός, φεύγουν μαζί οι συνομιλίες και οι σύνδεσμοί του."), "right") }}
+      {{ story_map("_dg_control.svg") }}
+    </article>
+
+    <article class="story__wide" data-scroll-row>
+      {{ story_card("04", t("Λογαριασμοί"), t("Ένα email, ένας κωδικός, τίποτα σε απλό κείμενο"), t("Το email αποθηκεύεται κρυπτογραφημένο, ο κωδικός μόνο ως bcrypt hash. Ένας κωδικός 8 ψηφίων λήγει σε 5 λεπτά, και μετά από 5 λάθος προσπάθειες ο λογαριασμός κλειδώνει για 5 λεπτά."), "left") }}
+      {{ story_map("_dg_accounts.svg") }}
+    </article>
+
+    <article class="story__wide" data-scroll-row>
+      {{ story_card("05", "Niki.4Ø4.OS", t("Ένα AI που θυμάται, χωρίς να φεύγει τίποτα από τον server"), t("Το μοντέλο τρέχει τοπικά στο laptop. Κάθε 10 μηνύματα η συζήτηση συνοψίζεται, ώστε να θυμάται τι ειπώθηκε χωρίς να ξαναδιαβάζει όλο το ιστορικό."), "right") }}
+      {{ story_map("_dg_niki.svg") }}
+    </article>
+
+    <article class="story__wide" data-scroll-row>
+      {{ story_card("06", "Shorties", t("Σύντομοι σύνδεσμοι, και κλειδωμένοι αν θες"), t("Κάθε διεύθυνση ελέγχεται πριν γίνει σύντομη. Ένας κλειδωμένος σύνδεσμος παίρνει κωδικό που φαίνεται μόνο μία φορά, και μετά από τις λάθος προσπάθειες που ορίζεις, σβήνεται."), "left") }}
+      {{ story_map("_dg_shorties.svg") }}
+    </article>
+
+    <article class="story__wide" data-scroll-row>
+      {{ story_card("07", "BreachScaner", t("Τι βλέπουν οι άλλοι για σένα"), t("Με τη συγκατάθεσή σου, ρωτά τρεις υπηρεσίες για το δίκτυο και το email σου και σου δείχνει τι βρέθηκε. Δεν αποθηκεύει τίποτα."), "rise") }}
+      {{ story_map("_dg_breach.svg") }}
+    </article>
+
+    <article class="story__wide" data-scroll-row>
+      {{ story_card("08", "Download Apps", t("Οι εφαρμογές μου, για όποιον επιτρέπεται"), t("Ανεβάζω ένα zip από τον πίνακα ελέγχου και το λειτουργικό βγαίνει από το περιεχόμενό του. Ο καθένας βλέπει μόνο ό,τι επιτρέπει το επίπεδο πρόσβασής του."), "right") }}
+      {{ story_map("_dg_downloads.svg") }}
+    </article>
+  </section>
+
+
+  {# ---------- the developer: photo and the text from the admin dashboard (content / developer_info) ---------- #}
+  <section class="dev" id="developer" aria-labelledby="dev-name" data-scroll-row>
+    <div class="dev__card lglass" data-scroll="rise">
+      {# a wink that pops over the top of the card, so it is seen however long the text below gets #}
+      <p class="dev__plea" role="note">{{ t("Όσο διαβάζεις αυτό το portfolio, ο developer αναγκάζεται να δουλεύει σε κατάστημα ρούχων για να ζήσει. Βοήθησέ τον να ξεφύγει από αυτόν τον εφιάλτη και να γίνει επαγγελματίας developer.") }} <span aria-hidden="true">🙃</span></p>
+      <button class="dev__photo" type="button" data-photo aria-haspopup="dialog" aria-label="{{ t("Δες τη φωτογραφία σε πλήρες μέγεθος") }}">
+        <img src="{{ url_for('static', filename='nikiforos/img/landing-photo.webp') }}" alt="{{ name or 'nikiforos.vip' }}" width="1080" height="1440" loading="lazy" decoding="async">
+        <span class="dev__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+      </button>
+      <div class="dev__text">
+      {% if role %}<p class="land__role">{{ role }}</p>{% endif %}
+      <h2 class="land__name dev__name" id="dev-name">{{ name or "nikiforos.vip" }}</h2>
+      {% if facts %}
+      <ul class="land__facts">
+        {% for label, value in facts %}<li><span>{{ label }}</span> {{ value }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% for p in paras if p and p|trim %}
+      <p class="land__p">{{ p }}</p>
+      {% endfor %}
+
+        <div class="land__actions dev__actions">
+        {% if gh %}
+        <a class="btn btn--ghost" href="{{ gh }}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.26-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.39.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"></path></svg>
+          GitHub
+        </a>
+        {% endif %}
+        {% if dev_mail %}
+        <a class="btn btn--ghost" href="mailto:{{ dev_mail }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+          Email
+        </a>
+        {% endif %}
+        {% for l in links %}
+          {% set url = l.get("url") if l is mapping else l[1] %}
+          {% set label = l.get("label") if l is mapping else l[0] %}
+          {# GitHub and Email already have their own buttons with icons above, so those links are skipped here #}
+          {% if url and "github.com" not in url|lower and not (url|lower).startswith("mailto:") %}<a class="btn btn--ghost" href="{{ url }}" target="_blank" rel="noopener">{{ label or url }}</a>{% endif %}
+        {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# a diagram, opened large (landing.js moves the clicked drawing in here and back) #}
+  <dialog class="dgbox" id="dgbox" aria-label="{{ t("Διάγραμμα") }}">
+    <button class="dgbox__close" type="button" data-dgbox-close aria-label="{{ t("Κλείσιμο") }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="dgbox__scroll" data-dgbox-body></div>
+  </dialog>
+
+  {# the photo, opened large #}
+  <dialog class="photobox" id="photobox" aria-label="{{ name or 'nikiforos.vip' }}">
+    <button class="dgbox__close" type="button" data-photobox-close aria-label="{{ t("Κλείσιμο") }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <img src="{{ url_for('static', filename='nikiforos/img/landing-photo.webp') }}" alt="{{ name or 'nikiforos.vip' }}" width="1080" height="1440" loading="lazy" decoding="async">
+  </dialog>
+
+  <footer class="land__foot">
+    {% set foot_mail = dev_mail or "support@nikiforos.vip" %}
+    <span>{{ t("Γράψε μου στο") }} <a class="mail" href="mailto:{{ foot_mail }}">{{ foot_mail }}</a></span>
+  </footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{# the logo look only: the typing terminal and its key clicks #}
+{% if not vice %}<script src="{{ url_for('static', filename='nikiforos/ops.js') }}"></script>{% endif %}
+<script src="{{ url_for('static', filename='nikiforos/landing.js') }}"></script>
+<script src="{{ url_for('static', filename='nikiforos/player.js', v='1130') }}"></script>
+{% endblock %}
