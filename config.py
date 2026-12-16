@@ -1,8 +1,8 @@
 import os
 
 
-# APP HOST
-FLASK_HOST = os.environ.get("FLASK_HOST", "0.0.0.0")
+# Base Directory
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Conventions
 INVALID_INPUT = b"invalid_input"
@@ -19,7 +19,7 @@ CENTRAL_DB_NAME = os.environ["CENTRAL_DB_NAME"]
 URL_DB_USER = os.environ["URL_DB_USER"]
 URL_DB_NAME= os.environ["URL_DB_NAME"]
 
-CHATBOT_DB_PATH=os.environ["CHATBOT_DB_PATH"]
+CHATBOT_DB_PATH=os.environ.get("CHATBOT_DB_PATH", os.path.join(BASE_DIR, "chatbot.db"))
 
 # email credentials
 NIKIFOROS_EMAIL = os.environ["NIKIFOROS_EMAIL"]
@@ -39,6 +39,7 @@ TOKEN_HMAC_KEY = os.environ["NIKIFOROS_TOKEN_HMAC_KEY"].encode()
 # flask
 FLASK_SECRET_KEY = os.environ["FLASK_SECRET_KEY"]
 SESSION_COOKIE_DOMAIN = os.environ["SESSION_COOKIE_DOMAIN"]
+FLASK_HOST = os.environ.get("FLASK_HOST", "0.0.0.0")
 
 # bcrypt
 DUMMY_BCRYPT_HASH_BYTES = b'$2b$12$9cu8yxTjbz50njYF68LBMeSs/PnSFYYd92ovgRA0rEZO3s8ugLW/C'
@@ -55,7 +56,7 @@ URL_SHORTENER_URL = os.environ["URL_SHORTENER_URL"]
 LOGIN_ATTEMPT_LIMIT = 5
 BLOCK_LOGIN_FOR_MINS = 5
 CLEAN_UNUSED_RATE_LIMITING_ROWS_HOURS = 6      # Since these will be called inside an event for new changes to apply
-RATE_LIMITING_EVENT_FREQUENCY_MINUTES = 30      # the event must be dropped and restarted
+RATE_LIMITING_EVENT_FREQUENCY_MINUTES = 30     # the event must be dropped and restarted
 RATE_LIMITED_ACTIONS = ["LOGIN", "RECOVERY", "REGISTRATION"]
 
 # ACTIVE TESTING MODULES

@@ -110,9 +110,6 @@ def auth():
 
     if session.get("user_id"):
         return redirect(url_for("home_index"))
-
-    flask_sessions_path = os.getenv("FLASK_SESSIONS_PATH", f"/home/ego/Auth/flask_sessions/")
-    os.makedirs(flask_sessions_path, exist_ok=True)
     return render_template("nikiforos_auth.html")
 
 
@@ -132,7 +129,7 @@ def home_index():
     if not session.get("user_id"):
         return redirect(url_for("auth"))
 
-    try:                                                                      # break anything at all.
+    try:
         fun_fact = unimportant_feature.extract_fun_fact()
     except APIError as e:
         app.logger.exception(e)

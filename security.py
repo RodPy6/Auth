@@ -79,14 +79,3 @@ def hmac_token_check(input_hash: str, stored_hash: str):
         raise
     except Exception as e:
         raise SecurityError(str(e))
-
-
-def invitation_password_check(input_password, stored_password):
-    try:
-        if hmac.compare_digest(input_password.encode(), stored_password.encode()):
-            return True
-        raise InputError("Wrong password")
-    except InputError:
-        raise
-    except Exception as e:
-        raise SecurityError(str(e))
